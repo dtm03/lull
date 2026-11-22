@@ -64,7 +64,7 @@ means replacing one class; nothing else in the import flow needs to change.
 
 ## Things worth knowing
 
-**Ticket times have no time zone.** A boarding pass says 14:35 without saying 14:35 *where*, so
+**Ticket times have no time zone.** A boarding pass says 14:35 without saying 14:35 _where_, so
 times are stored as the wall-clock time printed on the ticket, normalised to UTC, and always
 rendered from the UTC fields. A 14:35 departure therefore reads as 14:35 no matter where your
 phone is.
@@ -100,3 +100,5 @@ powershell -File scripts/smoke-test.ps1        # full API walkthrough, needs the
 - Links to the emails behind a booking
 - Shading visited countries on the profile map rather than only pinning cities
 - Reading screenshots of tickets, which needs OCR
+- Adapt icons and overall design
+- Show globe even if you didn't travel yet

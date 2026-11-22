@@ -1,14 +1,37 @@
-# Uploaded ticket files live on local disk, outside version control.
+# --- Backend ---
+# Uploaded ticket files and other runtime data.
 backend/var/
 backend/target/
 
+# --- Mobile ---
 mobile/node_modules/
 mobile/.expo/
 mobile/dist/
+mobile/web-build/
 mobile/.expo-export-check/
+# Secrets and machine-specific API URLs (see README).
 mobile/.env
+mobile/.env.*
+!mobile/.env.example
 
+# --- Secrets (repo root) ---
+.env
+.env.*
+!.env.example
+
+# --- Logs ---
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# --- Editor / agent local config ---
 .idea/
 .vscode/
+.cursor/
+**/.claude/
 *.iml
+
+# --- OS ---
 .DS_Store
+Thumbs.db
