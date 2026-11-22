@@ -1,0 +1,75 @@
+# code	name	currency	tipping	plugs	driving	emergency	tips (semicolon separated)
+NL	Netherlands	EUR	Rounding up is plenty; 5-10% for good service in restaurants.	C, F (230V)	right	112	Card and phone payments are accepted almost everywhere, but some shops take only Maestro;Cycle lanes are for bikes only, and locals will let you know
+SE	Sweden	SEK	Service is included; no tip expected.	C, F (230V)	right	112	Many places are entirely cashless, so bring a card;Tap water is excellent, skip bottled
+GR	Greece	EUR	Round up or leave 5-10% in tavernas.	C, F (230V)	right	112	Carry some cash for smaller islands and tavernas;Ferries can be rescheduled by wind, keep connections loose
+ES	Spain	EUR	Not expected; round up or leave small change.	C, F (230V)	right	112	Lunch runs 14:00-16:00 and dinner rarely before 21:00;Many museums are free in the last hour
+DE	Germany	EUR	Round up to 5-10%, and say the total when paying.	C, F (230V)	right	112	Carry cash, plenty of places still refuse cards;Shops close on Sundays
+IT	Italy	EUR	Service is often a fixed coperto; extra tipping is optional.	C, F, L (230V)	right	112	Coffee standing at the bar costs a fraction of sitting down;Validate regional train tickets before boarding
+GB	United Kingdom	GBP	10-12.5% in restaurants unless already added.	G (230V)	left	999	Contactless works on buses and the Tube;Traffic drives on the left, look right when crossing
+BE	Belgium	EUR	Service included; round up for good service.	C, E (230V)	right	112	Many museums close on Mondays
+HU	Hungary	HUF	10% is normal, and often added to the bill.	C, F (230V)	right	112	Change money at banks, avoid street exchange offices;Confirm taxi prices up front
+FR	France	EUR	Service is included by law; a few euros for good service.	C, E (230V)	right	112	Greet with bonjour when entering a shop, it matters;Many places close between 14:00 and 19:00
+DK	Denmark	DKK	Included; no tip expected.	C, E, F, K (230V)	right	112	Nearly fully cashless;Bike lanes are busy and fast
+IE	Ireland	EUR	10-15% in restaurants, nothing in pubs at the bar.	G (230V)	left	112	Pub table service is not standard, order at the bar
+CH	Switzerland	CHF	Included; round up to the nearest franc.	C, J (230V)	right	112	Expensive overall, supermarket lunches help;Trains leave exactly on time
+FI	Finland	EUR	Not expected at all.	C, F (230V)	right	112	Cards work everywhere, including saunas
+TR	Turkey	TRY	10% in restaurants; round up for taxis.	C, F (230V)	right	112	Agree taxi fares or insist on the meter;Carry lira, cards are not universal in markets
+IS	Iceland	ISK	Never expected, service is included.	C, F (230V)	right	112	Card-only country, you barely need cash;Check road and weather conditions daily
+SI	Slovenia	EUR	Round up or 10% for good service.	C, F (230V)	right	112	A vignette is required to drive on motorways
+PT	Portugal	EUR	5-10% is generous; rounding up is normal.	C, F (230V)	right	112	The couvert bread is charged, send it back if unwanted
+MT	Malta	EUR	5-10% in restaurants.	G (230V)	left	112	Driving is on the left
+MX	Mexico	MXN	10-15% in restaurants is expected.	A, B (127V)	right	911	Drink bottled or filtered water;Carry small peso notes for tips and taxis
+NO	Norway	NOK	Included; round up for good service.	C, F (230V)	right	112	Very expensive, self-catering saves a lot
+RO	Romania	RON	10% in restaurants.	C, F (230V)	right	112	Use ride-hailing apps instead of hailing taxis
+CZ	Czechia	CZK	Round up or 10%, told to the server when paying.	C, E (230V)	right	112	Refuse currency exchange with a bad posted rate, they are everywhere
+LV	Latvia	EUR	Round up; 10% for good service.	C, F (230V)	right	112
+HR	Croatia	EUR	10% in restaurants is appreciated.	C, F (230V)	right	112	Island ferries book out in summer, reserve ahead
+EE	Estonia	EUR	Not expected; 10% for very good service.	C, F (230V)	right	112	One of the most card-friendly countries anywhere
+PL	Poland	PLN	10% in restaurants; say the total when paying by card.	C, E (230V)	right	112	Saying "thank you" as you hand over cash means keep the change
+AT	Austria	EUR	Round up to about 10%, stated when paying.	C, F (230V)	right	112	Cash is still king in coffee houses
+US	United States	USD	18-22% in restaurants, 15-20% for taxis, $1-2 per bag.	A, B (120V)	right	911	Prices exclude sales tax, so the total is higher than the label;Tipping is a real part of wages, not optional
+CA	Canada	CAD	15-20% in restaurants.	A, B (120V)	right	911	Taxes are added at the till
+CO	Colombia	COP	A 10% "voluntario" is usually offered, you may decline.	A, B (110V)	right	123	Use ride-hailing rather than street taxis
+AR	Argentina	ARS	10% in restaurants, cash preferred.	C, I (220V)	right	911	Check which exchange rate your card uses before paying
+BR	Brazil	BRL	10% is usually on the bill already.	C, N (127/220V)	right	190	Voltage varies by city, check before plugging in
+PE	Peru	PEN	10% in tourist restaurants.	A, B, C (220V)	right	105	Altitude in Cusco is serious, take the first day slowly
+CL	Chile	CLP	10% is customary and often suggested on the bill.	C, L (220V)	right	133
+EC	Ecuador	USD	10% often included; small extra for good service.	A, B (120V)	right	911	Uses the US dollar, bring small notes
+AE	United Arab Emirates	AED	10-15% where service is not added.	C, D, G (230V)	right	999	Alcohol only in licensed venues;Dress modestly away from beaches and pools
+BH	Bahrain	BHD	10% is common.	G (230V)	right	999
+QA	Qatar	QAR	10% where service is not included.	D, G (240V)	right	999	Dress modestly in public places
+SA	Saudi Arabia	SAR	Not expected; rounding up is fine.	G (230V)	right	911	Dress codes are enforced, cover shoulders and knees
+IL	Israel	ILS	12-15% in restaurants, usually in cash.	C, H (230V)	right	100	Much of the country closes for Shabbat from Friday evening
+JO	Jordan	JOD	10% in restaurants.	C, D, G, J (230V)	right	911	Buy the Jordan Pass before arriving, it covers the visa and Petra
+TH	Thailand	THB	Not expected; round up or leave small change.	A, B, C, O (220V)	left	191	Agree tuk-tuk fares before setting off;Cover shoulders and knees in temples
+IN	India	INR	10% in restaurants where service is not added.	C, D, M (230V)	left	112	Drink only sealed or boiled water;Use metered or app-based taxis
+ID	Indonesia	IDR	Often a 5-10% service charge; otherwise round up.	C, F (230V)	left	112	Cover up when visiting temples;Carry cash on Bali outside tourist areas
+KR	South Korea	KRW	Not customary at all.	C, F (220V)	right	112	Transit cards work on almost everything;Pouring your own drink is unusual in company
+VN	Vietnam	VND	Not expected; appreciated in tourist spots.	A, C, F (220V)	right	113	Cash dominates outside cities;Crossing the road means walking steadily, not stopping
+HK	Hong Kong	HKD	10% service charge is usually added.	G (220V)	left	999	Get an Octopus card on arrival
+JP	Japan	JPY	No tipping; it can cause confusion.	A, B (100V)	left	110	Carry cash, many places still refuse cards;An IC card covers trains, buses and convenience stores
+MY	Malaysia	MYR	Not expected; service charge is often added.	G (240V)	left	999
+PH	Philippines	PHP	10% is appreciated where not added.	A, B, C (220V)	right	911	Voltage is 220V with US-shaped plugs, check your devices
+CN	China	CNY	Not customary.	A, C, I (220V)	right	110	Mobile payment is dominant; set up Alipay or WeChat Pay before arriving
+SG	Singapore	SGD	Not expected; 10% service charge is standard.	G (230V)	left	999	Fines for eating on transit and littering are real
+TW	Taiwan	TWD	Not customary; 10% added in restaurants.	A, B (110V)	right	110	EasyCard works for transit and convenience stores
+LK	Sri Lanka	LKR	10% is common where not added.	D, G, M (230V)	left	119
+NP	Nepal	NPR	10% in restaurants; tipping trek guides is expected.	C, D, M (230V)	left	100	Budget separately for trekking permits
+MV	Maldives	MVR	Resorts add service; USD is widely used.	D, G (230V)	left	102	Almost everything is priced in US dollars
+NZ	New Zealand	NZD	Not expected.	I (230V)	left	111	Distances take longer than the map suggests
+AU	Australia	AUD	Not expected; 10% for excellent service.	I (230V)	left	000	Sun is fierce, high-factor sunscreen is essential
+FJ	Fiji	FJD	Not traditional; a shared staff tip box is common.	I (240V)	left	911
+PF	French Polynesia	XPF	Not customary.	C, E (220V)	right	112	Very expensive, book accommodation with a kitchen
+ET	Ethiopia	ETB	10% in restaurants.	C, F, L (220V)	right	907	Carry cash, cards are rarely accepted
+MA	Morocco	MAD	10% in restaurants; small change for helpers.	C, E (220V)	right	190	Haggling is expected in souks;Agree taxi fares before getting in
+EG	Egypt	EGP	10% plus small tips for helpers everywhere.	C, F (220V)	right	122	Carry a stack of small notes for tipping;Drink bottled water only
+TZ	Tanzania	TZS	10% in restaurants; tip safari guides separately.	D, G (230V)	left	112	Yellow fever proof may be required;Budget cash for park fees
+ZA	South Africa	ZAR	10-15% in restaurants; a few rand for car guards.	D, M, N (230V)	left	112	Check local advice before walking at night;Load shedding can cut power, keep devices charged
+NG	Nigeria	NGN	10% where service is not added.	D, G (240V)	right	112
+KE	Kenya	KES	10% in restaurants.	G (240V)	left	999	Mobile money is used everywhere
+MU	Mauritius	MUR	10% is appreciated.	C, G (230V)	left	999
+SC	Seychelles	SCR	5-10% is appreciated.	G (240V)	left	999
+TN	Tunisia	TND	10% in restaurants.	C, E (230V)	right	197
+RU	Russia	RUB	10% in restaurants.	C, F (220V)	right	112	Foreign cards generally do not work, plan payment in advance
+GE	Georgia	GEL	10% is usually added as a service charge.	C, F (220V)	right	112
+AM	Armenia	AMD	10% in restaurants.	C, F (230V)	right	911

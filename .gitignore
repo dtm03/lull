@@ -1,0 +1,14 @@
+# Uploaded ticket files live on local disk, outside version control.
+backend/var/
+backend/target/
+
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/.expo-export-check/
+mobile/.env
+
+.idea/
+.vscode/
+*.iml
+.DS_Store
