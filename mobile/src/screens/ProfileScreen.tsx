@@ -2,36 +2,20 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { profileApi } from '../api/endpoints';
-import type { VisitedCity } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
-import { LeafletMap, MapMarker } from '../components/LeafletMap';
+import { WorldVisitMap } from '../components/WorldVisitMap';
 import { Button, Card, ErrorNotice, Loading, Screen } from '../components/ui';
 import { colors, radius, spacing, typography } from '../theme';
-import { countryFlag, formatDateOnly, formatMoney } from '../utils/format';
+import { countryFlag, formatDateOnly } from '../utils/format';
 
 export function ProfileScreen() {
   const { user, signOut, biometricAvailable, biometricEnabled, setBiometricEnabled } = useAuth();
   const stats = useQuery({ queryKey: ['profile', 'stats'], queryFn: profileApi.stats });
 
-  const markers = useMemo<MapMarker[]>(
-    () =>
-      (stats.data?.cities ?? [])
-        .filter(hasCoordinates)
-        .map((city) => ({
-          id: `${city.city}-${city.countryCode}`,
-          latitude: city.latitude!,
-          longitude: city.longitude!,
-          title: city.city,
-          subtitle: `${city.countryName ?? ''} \u00b7 ${city.visits} ${
-            city.visits === 1 ? 'booking' : 'bookings'
-          }`,
-          glyph: '\u2022',
-          color: colors.accent,
-        })),
+  const visitedCodes = useMemo(
+    () => (stats.data?.countries ?? []).map((c) => c.code),
     [stats.data],
   );
-
-  const spend = Object.entries(stats.data?.spendByCurrency ?? {});
 
   return (
     <Screen style={styles.screen}>
@@ -56,40 +40,46 @@ export function ProfileScreen() {
           <ErrorNotice message={(stats.error as Error).message} onRetry={() => stats.refetch()} />
         )}
 
+        <Text style={typography.heading}>Where you have been</Text>
+        <WorldVisitMap visitedCountryCodes={visitedCodes} style={styles.map} />
+        <Text style={typography.caption}>
+          {visitedCodes.length === 0
+            ? 'Countries you visit will be shaded here as you add trips.'
+            : `${visitedCodes.length} ${visitedCodes.length === 1 ? 'country' : 'countries'} visited`}
+        </Text>
+
         {stats.data && (
           <>
             <View style={styles.statRow}>
               <Stat value={stats.data.countryCount} label="Countries" />
               <Stat value={stats.data.cityCount} label="Cities" />
               <Stat value={stats.data.tripCount} label="Trips" />
-              <Stat value={stats.data.bookingCount} label="Bookings" />
             </View>
 
-            <Text style={typography.heading}>Where you have been</Text>
-            {markers.length > 0 ? (
-              <LeafletMap markers={markers} style={styles.map} maxZoom={4} />
-            ) : (
-              <Card>
-                <Text style={typography.caption}>
-                  Your map fills in as you add bookings with a location to your trips.
-                </Text>
-              </Card>
-            )}
-
-            {spend.length > 0 && (
+            {stats.data.cities.length > 0 && (
               <>
-                <Text style={typography.heading}>What it cost</Text>
-                <Card style={styles.spendCard}>
-                  {spend.map(([currency, amount]) => (
-                    <View key={currency} style={styles.spendRow}>
-                      <Text style={typography.body}>{currency}</Text>
-                      <Text style={styles.spendAmount}>{formatMoney(amount, currency)}</Text>
+                <Text style={typography.heading}>Cities</Text>
+                <Card style={styles.cityList}>
+                  {stats.data.cities.map((entry) => (
+                    <View
+                      key={`${entry.countryCode ?? 'xx'}-${entry.city}`}
+                      style={styles.cityRow}
+                    >
+                      <Text style={styles.flag}>
+                        {entry.countryCode ? countryFlag(entry.countryCode) : '\u{1F4CD}'}
+                      </Text>
+                      <View style={styles.countryText}>
+                        <Text style={typography.body}>{entry.city}</Text>
+                        <Text style={typography.caption}>
+                          {entry.countryName ?? entry.countryCode ?? 'Unknown country'}
+                          {entry.visits > 1 ? ` \u00b7 ${entry.visits} visits` : ''}
+                          {entry.firstVisit
+                            ? ` \u00b7 first ${formatDateOnly(entry.firstVisit)}`
+                            : ''}
+                        </Text>
+                      </View>
                     </View>
                   ))}
-                  <Text style={typography.caption}>
-                    Totalled from the prices on your bookings, kept separate per currency so
-                    nothing is converted behind your back.
-                  </Text>
                 </Card>
               </>
             )}
@@ -153,13 +143,9 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function hasCoordinates(city: VisitedCity): boolean {
-  return city.latitude !== undefined && city.longitude !== undefined;
-}
-
 function initials(name?: string): string {
   if (!name) {
-    return '\u{1F9F3}';
+    return '?';
   }
   return name
     .split(/\s+/)
@@ -176,11 +162,13 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  avatarText: { color: colors.textInverse, fontSize: 22, fontWeight: '700' },
+  avatarText: { color: colors.textMuted, fontSize: 22, fontWeight: '600' },
   identityText: { flex: 1, gap: 2 },
   statRow: { flexDirection: 'row', gap: spacing.sm },
   stat: {
@@ -193,11 +181,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
-  statValue: { fontSize: 24, fontWeight: '700', color: colors.primaryDark },
-  map: { height: 260 },
-  spendCard: { gap: spacing.sm },
-  spendRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  spendAmount: { fontSize: 15, fontWeight: '700', color: colors.text },
+  statValue: { fontSize: 24, fontWeight: '700', color: colors.text },
+  map: { height: 220 },
+  cityList: { gap: spacing.md },
+  cityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   countryList: { gap: spacing.md },
   countryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flag: { fontSize: 26 },

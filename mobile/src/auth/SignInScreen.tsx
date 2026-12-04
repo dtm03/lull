@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '../api/client';
 import { Button, Field, Screen } from '../components/ui';
+import { DEMO_MODE } from '../config';
 import { colors, spacing, typography } from '../theme';
 import { useAuth } from './AuthContext';
 
@@ -54,6 +55,11 @@ export function SignInScreen() {
           <Text style={typography.caption}>
             Every flight, stay and meal from every trip, in one place.
           </Text>
+          {DEMO_MODE && (
+            <Text style={styles.demoHint}>
+              Demo mode: any email and password work; nothing leaves this device.
+            </Text>
+          )}
         </View>
 
         <View style={styles.form}>
@@ -128,4 +134,10 @@ const styles = StyleSheet.create({
   logo: { fontSize: 56 },
   form: { gap: spacing.md },
   error: { color: colors.danger, fontSize: 14 },
+  demoHint: {
+    ...typography.caption,
+    color: colors.warning,
+    textAlign: 'center',
+    marginTop: spacing.xs,
+  },
 });

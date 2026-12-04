@@ -3,6 +3,14 @@ import Constants from 'expo-constants';
 const BACKEND_PORT = 8080;
 
 /**
+ * When true, all API modules serve in-memory demo data. No Docker, database, or Spring Boot
+ * required — run `npm run start:demo` (or set EXPO_PUBLIC_DEMO_MODE=true in `mobile/.env`).
+ */
+export const DEMO_MODE =
+  process.env.EXPO_PUBLIC_DEMO_MODE === 'true' ||
+  process.env.EXPO_PUBLIC_DEMO_MODE === '1';
+
+/**
  * Works out where the Spring backend is.
  *
  * On a physical phone `localhost` would point at the phone itself, so we reuse the host that

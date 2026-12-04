@@ -1,24 +1,36 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Booking } from '../api/types';
-import { bookingVisuals, colors, radius, spacing, typography } from '../theme';
-import { formatMoney, formatTime } from '../utils/format';
+import { BookingTypeIcon } from './BookingTypeIcon';
+import { bookingLabels } from '../theme/icons';
+import { colors, radius, spacing, typography } from '../theme';
+import { formatTime } from '../utils/format';
+import { openBookingInMaps } from '../utils/openMaps';
 
 export function BookingRow({
   booking,
-  onPress,
+  onEdit,
 }: {
   booking: Booking;
-  onPress?: () => void;
+  /** Long-press opens the editor when the user can change the trip. */
+  onEdit?: () => void;
 }) {
-  const visual = bookingVisuals[booking.type];
-  const price = formatMoney(booking.priceAmount, booking.priceCurrency);
+  async function handlePress() {
+    const opened = await openBookingInMaps(booking);
+    if (!opened) {
+      Alert.alert(
+        'No location',
+        'Add a place to this booking so it can open in Google Maps.',
+      );
+    }
+  }
 
   return (
     <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      style={({ pressed }) => [styles.row, pressed && onPress && styles.rowPressed]}
+      onPress={handlePress}
+      onLongPress={onEdit}
+      delayLongPress={400}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
       <View style={styles.timeColumn}>
         <Text style={styles.time}>{booking.startsAt ? formatTime(booking.startsAt) : '--:--'}</Text>
@@ -27,8 +39,8 @@ export function BookingRow({
         )}
       </View>
 
-      <View style={[styles.marker, { backgroundColor: visual.color }]}>
-        <Text style={styles.markerIcon}>{visual.icon}</Text>
+      <View style={styles.marker}>
+        <BookingTypeIcon type={booking.type} size={22} />
       </View>
 
       <View style={styles.body}>
@@ -36,40 +48,29 @@ export function BookingRow({
           {booking.title}
         </Text>
         <Text style={typography.caption} numberOfLines={2}>
-          {describe(booking)}
+          {subtitle(booking)}
         </Text>
-        {!!price && <Text style={styles.price}>{price}</Text>}
+        {!!onEdit && (
+          <Text style={styles.hint}>Tap for Maps · hold to edit</Text>
+        )}
       </View>
     </Pressable>
   );
 }
 
-function describe(booking: Booking): string {
+function subtitle(booking: Booking): string {
   const bits: string[] = [];
-
   if (booking.type === 'FLIGHT' || booking.type === 'TRAIN') {
     if (booking.vehicleNumber) {
       bits.push(booking.vehicleNumber);
     }
-    if (booking.provider && booking.provider !== booking.vehicleNumber) {
-      bits.push(booking.provider);
-    }
-    if (booking.seat) {
-      bits.push(`seat ${booking.seat}`);
-    }
-  } else {
-    if (booking.place?.city) {
-      bits.push(booking.place.city);
-    }
     if (booking.provider) {
       bits.push(booking.provider);
     }
+  } else if (booking.place?.city) {
+    bits.push(booking.place.city);
   }
-
-  if (booking.confirmationCode) {
-    bits.push(booking.confirmationCode);
-  }
-  return bits.length ? bits.join(' \u00b7 ') : bookingVisuals[booking.type].label;
+  return bits.length ? bits.join(' · ') : bookingLabels[booking.type];
 }
 
 const styles = StyleSheet.create({
@@ -91,8 +92,8 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
   },
-  markerIcon: { fontSize: 16 },
   body: { flex: 1, gap: 2 },
-  price: { fontSize: 13, fontWeight: '600', color: colors.primary },
+  hint: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
 });

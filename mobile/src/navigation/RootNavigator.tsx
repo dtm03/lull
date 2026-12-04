@@ -1,13 +1,13 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
 import { SignInScreen } from '../auth/SignInScreen';
 import { UnlockScreen } from '../auth/UnlockScreen';
 import { Loading, Screen } from '../components/ui';
-import { AddBookingScreen } from '../screens/AddBookingScreen';
+import { AddBookingScreen, EditBookingScreen } from '../screens/AddBookingScreen';
 import { CreateTripScreen } from '../screens/CreateTripScreen';
 import { DiscoverScreen } from '../screens/DiscoverScreen';
 import { ImportTicketScreen } from '../screens/ImportTicketScreen';
@@ -15,6 +15,7 @@ import { MyTripsScreen } from '../screens/MyTripsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { ShareTripScreen } from '../screens/ShareTripScreen';
 import { TripDetailScreen } from '../screens/TripDetailScreen';
+import { tabIconNames } from '../theme/icons';
 import { colors } from '../theme';
 import type { DiscoverStackParams, TabParams, TripsStackParams } from './types';
 
@@ -54,7 +55,12 @@ function TripsNavigator() {
       <TripsStack.Screen
         name="AddBooking"
         component={AddBookingScreen}
-        options={{ title: 'Add a booking' }}
+        options={{ title: 'Add activity' }}
+      />
+      <TripsStack.Screen
+        name="EditBooking"
+        component={EditBookingScreen}
+        options={{ title: 'Edit activity' }}
       />
       <TripsStack.Screen
         name="ShareTrip"
@@ -78,14 +84,33 @@ function DiscoverNavigator() {
         component={TripDetailScreen}
         options={{ title: '', headerBackTitle: 'Discover' }}
       />
+      <DiscoverStack.Screen
+        name="ImportTicket"
+        component={ImportTicketScreen}
+        options={{ title: 'Import' }}
+      />
+      <DiscoverStack.Screen
+        name="AddBooking"
+        component={AddBookingScreen}
+        options={{ title: 'Add activity' }}
+      />
+      <DiscoverStack.Screen
+        name="EditBooking"
+        component={EditBookingScreen}
+        options={{ title: 'Edit activity' }}
+      />
+      <DiscoverStack.Screen
+        name="ShareTrip"
+        component={ShareTripScreen}
+        options={{ title: 'Share this trip' }}
+      />
     </DiscoverStack.Navigator>
   );
 }
 
-/** Emoji keep the tab bar dependency-free and identical on both platforms. */
-function tabIcon(glyph: string) {
+function tabIcon(name: keyof typeof tabIconNames) {
   return function TabIcon({ color }: { color: string }) {
-    return <Text style={[styles.tabIcon, { color }]}>{glyph}</Text>;
+    return <Ionicons name={tabIconNames[name]} size={22} color={color} />;
   };
 }
 
@@ -102,17 +127,17 @@ function AppTabs() {
       <Tabs.Screen
         name="TripsTab"
         component={TripsNavigator}
-        options={{ title: 'My trips', tabBarIcon: tabIcon('\u{1F9F3}') }}
+        options={{ title: 'My trips', tabBarIcon: tabIcon('trips') }}
       />
       <Tabs.Screen
         name="DiscoverTab"
         component={DiscoverNavigator}
-        options={{ title: 'Discover', tabBarIcon: tabIcon('\u{1F9ED}') }}
+        options={{ title: 'Discover', tabBarIcon: tabIcon('discover') }}
       />
       <Tabs.Screen
         name="ProfileTab"
         component={ProfileScreen}
-        options={{ title: 'Profile', tabBarIcon: tabIcon('\u{1F464}') }}
+        options={{ title: 'Profile', tabBarIcon: tabIcon('profile') }}
       />
     </Tabs.Navigator>
   );
@@ -141,6 +166,3 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabIcon: { fontSize: 20 },
-});

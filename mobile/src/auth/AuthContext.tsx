@@ -12,6 +12,8 @@ import {
   isBiometricUnlockEnabled,
   setBiometricUnlockEnabled as persistBiometricPreference,
 } from '../api/tokenStorage';
+import { DEMO_MODE } from '../config';
+import { demoSession } from '../api/demo/fixtures';
 import { AuthResponse, User } from '../api/types';
 
 /**
@@ -60,6 +62,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
 
     (async () => {
+      if (DEMO_MODE) {
+        const session = demoSession();
+        await persistTokens({
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+        });
+        if (!cancelled) {
+          setUser(session.user);
+          setBiometricAvailable(false);
+          setBiometricEnabledState(false);
+          setStatus('signedIn');
+        }
+        return;
+      }
+
       const [hardware, enrolled, preference, stored] = await Promise.all([
         LocalAuthentication.hasHardwareAsync(),
         LocalAuthentication.isEnrolledAsync(),
@@ -79,7 +96,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Confirm the stored tokens still work before trusting them.
       try {
         const me = await authApi.me();
         if (cancelled) {

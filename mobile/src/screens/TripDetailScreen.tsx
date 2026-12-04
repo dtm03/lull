@@ -1,17 +1,18 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { bookingsApi, tripsApi } from '../api/endpoints';
 import type { Booking, Place } from '../api/types';
 import { BookingRow } from '../components/BookingRow';
 import { LeafletMap, MapLine, MapMarker } from '../components/LeafletMap';
 import { Badge, Button, EmptyState, ErrorNotice, Loading, Screen } from '../components/ui';
-import type { TripsStackParams } from '../navigation/types';
-import { bookingVisuals, colors, radius, spacing, typography } from '../theme';
-import { countryFlag, dayKey, formatDateRange, formatDay, formatMoney } from '../utils/format';
+import type { TripScreensParams } from '../navigation/types';
+import { colors, radius, spacing, typography } from '../theme';
+import { bookingLabels, iconMuted } from '../theme/icons';
+import { countryFlag, dayKey, formatDateRange, formatDay } from '../utils/format';
 
-type Props = NativeStackScreenProps<TripsStackParams, 'TripDetail'>;
+type Props = NativeStackScreenProps<TripScreensParams, 'TripDetail'>;
 type Tab = 'itinerary' | 'map' | 'tips';
 
 const TAB_LABELS: Record<Tab, string> = {
@@ -23,6 +24,7 @@ const TAB_LABELS: Record<Tab, string> = {
 export function TripDetailScreen({ route, navigation }: Props) {
   const { tripId } = route.params;
   const [tab, setTab] = useState<Tab>('itinerary');
+  const queryClient = useQueryClient();
 
   const trip = useQuery({ queryKey: ['trip', tripId], queryFn: () => tripsApi.get(tripId) });
   const bookings = useQuery({
@@ -36,9 +38,34 @@ export function TripDetailScreen({ route, navigation }: Props) {
   });
 
   const canEdit = trip.data?.myRole === 'OWNER' || trip.data?.myRole === 'EDITOR';
+  const canSaveCopy =
+    !!trip.data && !canEdit && trip.data.visibility === 'PUBLIC' && trip.data.myRole == null;
+
+  const saveCopy = useMutation({
+    mutationFn: () => tripsApi.copy(tripId),
+    onSuccess: (saved) => {
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
+      queryClient.setQueryData(['trip', saved.id], saved);
+      Alert.alert('Saved', 'This trip is now in My trips — you can edit your copy.', [
+        {
+          text: 'Open copy',
+          onPress: () => {
+            const parent = navigation.getParent();
+            parent?.navigate('TripsTab', {
+              screen: 'TripDetail',
+              params: { tripId: saved.id },
+            });
+          },
+        },
+        { text: 'Stay here', style: 'cancel' },
+      ]);
+    },
+    onError: (err) => {
+      Alert.alert('Could not save', (err as Error).message);
+    },
+  });
   const days = useMemo(() => groupByDay(bookings.data ?? []), [bookings.data]);
   const { markers, lines } = useMemo(() => toMapData(bookings.data ?? []), [bookings.data]);
-  const total = useMemo(() => sumPrices(bookings.data ?? []), [bookings.data]);
 
   if (trip.isLoading) {
     return (
@@ -67,15 +94,12 @@ export function TripDetailScreen({ route, navigation }: Props) {
           {formatDateRange(trip.data.startDate, trip.data.endDate)}
         </Text>
 
+        {!!trip.data.summary && (
+          <Text style={styles.tripSummary}>{trip.data.summary}</Text>
+        )}
+
         <View style={styles.badges}>
           <Badge label={`${trip.data.memberCount} travelling`} />
-          {total !== null && (
-            <Badge
-              label={`${formatMoney(total, trip.data.baseCurrency)} booked`}
-              color={colors.accent}
-              background="#FFF2E5"
-            />
-          )}
           {!canEdit && (
             <Badge label="Read only" color={colors.textMuted} background={colors.surfaceMuted} />
           )}
@@ -84,7 +108,7 @@ export function TripDetailScreen({ route, navigation }: Props) {
         {canEdit && (
           <View style={styles.actions}>
             <Button
-              title="Add booking"
+              title="Add activity"
               variant="secondary"
               onPress={() => navigation.navigate('AddBooking', { tripId })}
               style={styles.action}
@@ -96,6 +120,14 @@ export function TripDetailScreen({ route, navigation }: Props) {
               style={styles.action}
             />
           </View>
+        )}
+
+        {canSaveCopy && (
+          <Button
+            title="Save to my trips"
+            onPress={() => saveCopy.mutate()}
+            loading={saveCopy.isPending}
+          />
         )}
 
         <View style={styles.tabs}>
@@ -181,7 +213,19 @@ export function TripDetailScreen({ route, navigation }: Props) {
             <View key={day.key} style={styles.day}>
               <Text style={styles.dayHeading}>{day.label}</Text>
               {day.bookings.map((booking) => (
-                <BookingRow key={booking.id} booking={booking} />
+                <BookingRow
+                  key={booking.id}
+                  booking={booking}
+                  onEdit={
+                    canEdit
+                      ? () =>
+                          navigation.navigate('EditBooking', {
+                            tripId,
+                            bookingId: booking.id,
+                          })
+                      : undefined
+                  }
+                />
               ))}
             </View>
           ))}
@@ -240,7 +284,7 @@ function toMapData(bookings: Booking[]): { markers: MapMarker[]; lines: MapLine[
   );
 
   ordered.forEach((booking) => {
-    const visual = bookingVisuals[booking.type];
+    const label = bookingLabels[booking.type];
     const destination = booking.place;
     const origin = booking.origin;
 
@@ -253,7 +297,7 @@ function toMapData(bookings: Booking[]): { markers: MapMarker[]; lines: MapLine[
         title: origin.name ?? origin.city ?? 'Departure',
         subtitle: `Departure \u00b7 ${booking.title}`,
         glyph: String(stop),
-        color: visual.color,
+        color: iconMuted,
       });
     }
 
@@ -264,9 +308,9 @@ function toMapData(bookings: Booking[]): { markers: MapMarker[]; lines: MapLine[
         latitude: destination.latitude!,
         longitude: destination.longitude!,
         title: booking.title,
-        subtitle: [visual.label, destination.city].filter(Boolean).join(' \u00b7 '),
+        subtitle: [label, destination.city].filter(Boolean).join(' \u00b7 '),
         glyph: String(stop),
-        color: visual.color,
+        color: iconMuted,
       });
     }
 
@@ -274,7 +318,7 @@ function toMapData(bookings: Booking[]): { markers: MapMarker[]; lines: MapLine[
       lines.push({
         from: { latitude: origin.latitude!, longitude: origin.longitude! },
         to: { latitude: destination.latitude!, longitude: destination.longitude! },
-        color: visual.color,
+        color: iconMuted,
       });
     }
   });
@@ -286,16 +330,10 @@ function hasCoordinates(place?: Place): place is Place {
   return !!place && place.latitude !== undefined && place.longitude !== undefined;
 }
 
-function sumPrices(bookings: Booking[]): number | null {
-  const amounts = bookings
-    .map((booking) => booking.priceAmount)
-    .filter((amount): amount is number => amount !== undefined && amount !== null);
-  return amounts.length ? amounts.reduce((sum, amount) => sum + amount, 0) : null;
-}
-
 const styles = StyleSheet.create({
   screen: { padding: 0 },
   header: { padding: spacing.lg, gap: spacing.sm, backgroundColor: colors.surface },
+  tripSummary: { ...typography.body, color: colors.textMuted },
   badges: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },

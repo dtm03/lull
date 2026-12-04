@@ -26,6 +26,7 @@ export function Screen({
     <ScrollView
       contentContainerStyle={[styles.screenContent, style]}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
     >
       {children}
     </ScrollView>
