@@ -24,9 +24,10 @@ const DiscoverStack = createNativeStackNavigator<DiscoverStackParams>();
 const Tabs = createBottomTabNavigator<TabParams>();
 
 const headerStyle = {
-  headerStyle: { backgroundColor: colors.background },
+  headerStyle: { backgroundColor: colors.paper },
   headerShadowVisible: false,
   headerTintColor: colors.text,
+  headerTitleStyle: { fontFamily: 'Manrope_600SemiBold' },
 } as const;
 
 function TripsNavigator() {
@@ -119,9 +120,14 @@ function AppTabs() {
     <Tabs.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.sun,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          paddingTop: 4,
+        },
+        tabBarLabelStyle: { fontFamily: 'Manrope_600SemiBold', fontSize: 11 },
       }}
     >
       <Tabs.Screen

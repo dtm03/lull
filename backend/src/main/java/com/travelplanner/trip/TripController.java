@@ -66,6 +66,12 @@ public class TripController {
         tripService.delete(tripId, caller.id());
     }
 
+    @PostMapping("/{tripId}/copy")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TripDto copy(AuthUser caller, @PathVariable UUID tripId) {
+        return tripService.copy(tripId, caller.id());
+    }
+
     @GetMapping("/{tripId}/members")
     public List<TripMemberDto> members(AuthUser caller, @PathVariable UUID tripId) {
         return tripService.listMembers(tripId, caller.id());

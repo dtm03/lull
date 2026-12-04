@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { bookingsApi, tripsApi } from '../api/endpoints';
+import { CalmHero } from '../components/CalmHero';
 import { TripCard } from '../components/TripCard';
 import { Button, Card, EmptyState, ErrorNotice, Loading, Screen } from '../components/ui';
 import type { TripsStackParams } from '../navigation/types';
@@ -29,7 +30,11 @@ export function MyTripsScreen({ navigation }: Props) {
         }}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={typography.title}>Your trips</Text>
+            <CalmHero
+              eyebrow="Your journeys"
+              title="Where will you drift next?"
+              subtitle="Every flight, stay, and plan — gently in one place."
+            />
 
             <View style={styles.actions}>
               <Button
@@ -69,7 +74,6 @@ export function MyTripsScreen({ navigation }: Props) {
             <Loading label="Loading your trips" />
           ) : trips.isError ? undefined : (
             <EmptyState
-              icon={'\u{1F9F3}'}
               title="No trips yet"
               message="Create a trip, then import your flight and hotel confirmations into it."
             />
@@ -92,5 +96,8 @@ const styles = StyleSheet.create({
   header: { gap: spacing.md, marginBottom: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },
-  inboxCard: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  inboxCard: {
+    backgroundColor: colors.primarySoft,
+    borderColor: 'rgba(242, 163, 94, 0.45)',
+  },
 });

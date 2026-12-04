@@ -110,7 +110,7 @@ export function CreateTripScreen({ navigation }: Props) {
       />
 
       <View style={styles.visibility}>
-        <Text style={typography.label}>WHO CAN SEE IT</Text>
+        <Text style={typography.label}>Who can see it</Text>
         <View style={styles.optionRow}>
           {VISIBILITY_OPTIONS.map((option) => {
             const selected = option.value === visibility;
@@ -161,8 +161,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  optionSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optionSelected: {
+    borderColor: 'rgba(242, 163, 94, 0.65)',
+    backgroundColor: colors.primarySoft,
+  },
   optionLabel: { fontSize: 14, fontWeight: '600', color: colors.text },
-  optionLabelSelected: { color: colors.primaryDark },
+  optionLabelSelected: { color: colors.ink },
   error: { color: colors.danger, fontSize: 14 },
 });

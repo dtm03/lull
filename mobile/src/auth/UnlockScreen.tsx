@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LullOrb } from '../components/LullOrb';
 import { Button, Screen } from '../components/ui';
 import { spacing, typography } from '../theme';
 import { useAuth } from './AuthContext';
@@ -24,7 +25,7 @@ export function UnlockScreen() {
   return (
     <Screen>
       <View style={styles.container}>
-        <Text style={styles.icon}>{'\u{1F512}'}</Text>
+        <LullOrb size={56} glow />
         <Text style={typography.heading}>Welcome back{user ? `, ${user.displayName}` : ''}</Text>
         <Text style={[typography.caption, styles.center]}>
           {failed

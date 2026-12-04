@@ -2,7 +2,9 @@ import type { BookingType } from '../api/types';
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 
-export const iconMuted = '#9CA3AF';
+import { colors } from '../theme';
+
+export const iconMuted = colors.sun;
 
 type IonName = ComponentProps<typeof Ionicons>['name'];
 

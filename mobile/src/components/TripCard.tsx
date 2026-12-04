@@ -8,7 +8,7 @@ import { Badge, Card } from './ui';
 const VISIBILITY_LABELS = {
   PRIVATE: { label: 'Private', color: colors.textMuted, background: colors.surfaceMuted },
   UNLISTED: { label: 'Shared by link', color: colors.warning, background: colors.warningSoft },
-  PUBLIC: { label: 'Public', color: colors.primary, background: colors.primarySoft },
+  PUBLIC: { label: 'Public', color: colors.ink, background: colors.primarySoft },
 } as const;
 
 export function TripCard({

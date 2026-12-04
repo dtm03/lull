@@ -43,6 +43,26 @@ this computer are on the same network. To point it somewhere else, create `mobil
 EXPO_PUBLIC_API_URL=http://192.168.1.50:8080
 ```
 
+### Frontend only (design / UI work)
+
+You can run **just the mobile app** with built-in sample data — no Docker, database, or backend.
+A yellow **“Demo data — backend off”** banner appears at the top.
+
+```powershell
+cd mobile
+npm install
+npm run start:demo
+```
+
+That sets `EXPO_PUBLIC_DEMO_MODE=true` for the Expo process. You land signed in as a demo user
+with two trips (Barcelona with flights, hotel, restaurant, activity + map pins), one inbox item,
+Discover feed entry, profile stats, and travel tips.
+
+To switch back to the real API, use `npm start` and make sure `EXPO_PUBLIC_DEMO_MODE` is **not**
+set in `mobile/.env`. Restart Expo after changing env vars.
+
+Demo fixtures live in `mobile/src/api/demo/`. Edits there change what you see on the next reload.
+
 ## How the ticket import works
 
 1. You upload a PDF, calendar invite, saved email or screenshot, or paste the text directly.
@@ -93,12 +113,8 @@ cd ..
 powershell -File scripts/smoke-test.ps1        # full API walkthrough, needs the backend running
 ```
 
-## Still to build
+## Possible additions
 
 - Per-expense tracking with exchange rates, so spend totals convert into the trip currency
-- Reviews and star ratings on activities, restaurants and stays
 - Links to the emails behind a booking
-- Shading visited countries on the profile map rather than only pinning cities
-- Reading screenshots of tickets, which needs OCR
-- Adapt icons and overall design
-- Show globe even if you didn't travel yet
+- Reading screenshots of tickets, which needs OCR, import wallet files

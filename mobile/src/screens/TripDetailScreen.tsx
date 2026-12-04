@@ -1,4 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -88,7 +89,11 @@ export function TripDetailScreen({ route, navigation }: Props) {
 
   return (
     <Screen style={styles.screen}>
-      <View style={styles.header}>
+      <LinearGradient
+        colors={[colors.sky, '#D4E4EE', colors.peach, colors.paper]}
+        locations={[0, 0.35, 0.7, 1]}
+        style={styles.header}
+      >
         <Text style={typography.title}>{trip.data.title}</Text>
         <Text style={typography.caption}>
           {formatDateRange(trip.data.startDate, trip.data.endDate)}
@@ -143,7 +148,7 @@ export function TripDetailScreen({ route, navigation }: Props) {
             </Pressable>
           ))}
         </View>
-      </View>
+      </LinearGradient>
 
       {tab === 'tips' ? (
         <ScrollView contentContainerStyle={styles.itinerary}>
@@ -332,25 +337,37 @@ function hasCoordinates(place?: Place): place is Place {
 
 const styles = StyleSheet.create({
   screen: { padding: 0 },
-  header: { padding: spacing.lg, gap: spacing.sm, backgroundColor: colors.surface },
+  header: {
+    padding: spacing.lg,
+    gap: spacing.sm,
+    paddingBottom: spacing.xl,
+    marginBottom: spacing.xs,
+  },
   tripSummary: { ...typography.body, color: colors.textMuted },
   badges: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.md,
-    padding: 3,
+    backgroundColor: 'rgba(242, 163, 94, 0.12)',
+    borderRadius: radius.pill,
+    padding: 4,
     marginTop: spacing.xs,
   },
-  tab: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center', borderRadius: radius.sm },
-  tabActive: { backgroundColor: colors.surface },
+  tab: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center', borderRadius: radius.pill },
+  tabActive: {
+    backgroundColor: colors.surface,
+    shadowColor: colors.cardShadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 2,
+  },
   tabLabel: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   tabLabelActive: { color: colors.text },
   itinerary: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
   day: { gap: spacing.sm },
-  dayHeading: { ...typography.label, color: colors.primaryDark, letterSpacing: 0.6 },
+  dayHeading: { ...typography.label, color: colors.text, letterSpacing: 0.3 },
   mapWrapper: { flex: 1, padding: spacing.lg },
   map: { flex: 1 },
   reminder: {

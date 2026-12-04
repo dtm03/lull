@@ -11,7 +11,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, spacing, typography } from '../theme';
+import { colors, fontFamily, radius, spacing, typography } from '../theme';
+import { LullOrb } from './LullOrb';
 
 export function Screen({
   children,
@@ -90,12 +91,14 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.textInverse : colors.primary} />
+        <ActivityIndicator color={variant === 'primary' ? colors.ink : colors.sun} />
       ) : (
         <Text
           style={[
             styles.buttonLabel,
+            variant === 'primary' && styles.buttonLabelPrimary,
             (variant === 'secondary' || variant === 'ghost') && styles.buttonLabelDark,
+            variant === 'danger' && styles.buttonLabelOnDanger,
           ]}
         >
           {title}
@@ -113,9 +116,9 @@ export function Field({
 }: TextInputProps & { label: string; hint?: string; error?: string }) {
   return (
     <View style={styles.field}>
-      <Text style={typography.label}>{label.toUpperCase()}</Text>
+      <Text style={typography.label}>{label}</Text>
       <TextInput
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor="rgba(61, 54, 52, 0.4)"
         {...inputProps}
         style={[styles.input, !!error && styles.inputError, inputProps.style]}
       />
@@ -127,7 +130,7 @@ export function Field({
 
 export function Badge({
   label,
-  color = colors.primary,
+  color = colors.ink,
   background = colors.primarySoft,
 }: {
   label: string;
@@ -147,14 +150,18 @@ export function EmptyState({
   message,
   action,
 }: {
-  icon: string;
+  icon?: string;
   title: string;
   message: string;
   action?: React.ReactNode;
 }) {
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptyIcon}>{icon}</Text>
+      {icon ? (
+        <Text style={styles.emptyIcon}>{icon}</Text>
+      ) : (
+        <LullOrb size={28} glow />
+      )}
       <Text style={[typography.subheading, styles.centerText]}>{title}</Text>
       <Text style={[typography.caption, styles.centerText]}>{message}</Text>
       {action}
@@ -165,7 +172,7 @@ export function EmptyState({
 export function Loading({ label }: { label?: string }) {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={colors.primary} />
+      <ActivityIndicator color={colors.sun} />
       {!!label && <Text style={typography.caption}>{label}</Text>}
     </View>
   );
@@ -181,26 +188,45 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  screenContent: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  screenContent: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
+  },
   flex: { flex: 1 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
+    shadowColor: colors.cardShadow,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 1,
+    shadowRadius: 24,
+    elevation: 3,
   },
   cardPressed: { backgroundColor: colors.surfaceMuted },
   button: {
     minHeight: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
   },
-  buttonPrimary: { backgroundColor: colors.primary },
+  buttonPrimary: {
+    backgroundColor: colors.sun,
+    shadowColor: colors.sun,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 2,
+  },
   buttonSecondary: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -208,39 +234,57 @@ const styles = StyleSheet.create({
   },
   buttonGhost: { backgroundColor: 'transparent' },
   buttonDanger: { backgroundColor: colors.danger },
-  buttonPressed: { opacity: 0.8 },
-  buttonDisabled: { opacity: 0.5 },
-  buttonLabel: { color: colors.textInverse, fontSize: 15, fontWeight: '600' },
+  buttonPressed: { opacity: 0.88, transform: [{ scale: 0.98 }] },
+  buttonDisabled: { opacity: 0.55 },
+  buttonLabel: {
+    fontSize: 15,
+    fontFamily: fontFamily.bold,
+  },
+  buttonLabelPrimary: { color: colors.ink },
   buttonLabelDark: { color: colors.text },
-  field: { gap: spacing.xs },
+  buttonLabelOnDanger: { color: '#FFF8F5' },
+  field: { gap: spacing.sm },
   input: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.paper,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.md + 2,
     paddingVertical: spacing.md,
-    fontSize: 15,
+    fontSize: 16,
+    fontFamily: fontFamily.regular,
     color: colors.text,
   },
   inputError: { borderColor: colors.danger },
-  errorText: { color: colors.danger, fontSize: 13 },
+  errorText: { color: colors.danger, fontSize: 13, fontFamily: fontFamily.regular },
   badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
     borderRadius: radius.pill,
     alignSelf: 'flex-start',
   },
-  badgeText: { fontSize: 12, fontWeight: '600' },
-  empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
-  emptyIcon: { fontSize: 44 },
+  badgeText: { fontSize: 12, fontFamily: fontFamily.semibold },
+  empty: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(242, 163, 94, 0.45)',
+    backgroundColor: 'rgba(248, 217, 188, 0.22)',
+  },
+  emptyIcon: { fontSize: 32, marginBottom: spacing.xs },
   centerText: { textAlign: 'center' },
   loading: { padding: spacing.xl, alignItems: 'center', gap: spacing.sm },
   errorNotice: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: 'rgba(196, 92, 74, 0.12)',
     borderRadius: radius.md,
     padding: spacing.md,
     gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(196, 92, 74, 0.25)',
   },
-  errorNoticeText: { color: '#991B1B', fontSize: 14 },
+  errorNoticeText: { color: colors.danger, fontSize: 14, fontFamily: fontFamily.regular },
 });

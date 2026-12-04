@@ -1,5 +1,8 @@
 package com.travelplanner.trip;
 
+import com.travelplanner.booking.Booking;
+import com.travelplanner.booking.BookingRepository;
+import com.travelplanner.booking.Place;
 import com.travelplanner.common.ApiException;
 import com.travelplanner.trip.dto.TripDtos.AddMemberRequest;
 import com.travelplanner.trip.dto.TripDtos.CreateTripRequest;
@@ -21,11 +24,14 @@ public class TripService {
     private final TripRepository trips;
     private final TripMemberRepository members;
     private final UserRepository users;
+    private final BookingRepository bookings;
 
-    public TripService(TripRepository trips, TripMemberRepository members, UserRepository users) {
+    public TripService(TripRepository trips, TripMemberRepository members, UserRepository users,
+            BookingRepository bookings) {
         this.trips = trips;
         this.members = members;
         this.users = users;
+        this.bookings = bookings;
     }
 
     /**
@@ -128,6 +134,68 @@ public class TripService {
         return TripDto.of(trip, members.countByTripId(tripId), access(tripId, callerId).role());
     }
 
+    /**
+     * Saves a private copy of a public trip (itinerary included) for the caller.
+     */
+    @Transactional
+    public TripDto copy(UUID sourceTripId, UUID callerId) {
+        TripAccess access = access(sourceTripId, callerId);
+        if (access.role() != null) {
+            throw ApiException.conflict("This trip is already in your list");
+        }
+        if (access.trip().getVisibility() != TripVisibility.PUBLIC) {
+            throw ApiException.notFound("Trip");
+        }
+
+        User owner = users.findById(callerId).orElseThrow(() -> ApiException.notFound("User"));
+        Trip source = access.trip();
+
+        Trip copy = new Trip();
+        copy.setOwner(owner);
+        String title = source.getTitle();
+        copy.setTitle(title.endsWith(" (copy)") ? title : title + " (copy)");
+        copy.setSummary(source.getSummary());
+        copy.setStartDate(source.getStartDate());
+        copy.setEndDate(source.getEndDate());
+        copy.setCoverImageUrl(source.getCoverImageUrl());
+        copy.setBaseCurrency(source.getBaseCurrency());
+        copy.setVisibility(TripVisibility.PRIVATE);
+        trips.save(copy);
+
+        TripMember membership = new TripMember();
+        membership.setTrip(copy);
+        membership.setUser(owner);
+        membership.setRole(TripRole.OWNER);
+        members.save(membership);
+
+        for (Booking sourceBooking : bookings.findItinerary(sourceTripId)) {
+            Booking duplicate = new Booking();
+            duplicate.setTrip(copy);
+            duplicate.setCreatedBy(callerId);
+            duplicate.setType(sourceBooking.getType());
+            duplicate.setTitle(sourceBooking.getTitle());
+            duplicate.setNotes(sourceBooking.getNotes());
+            duplicate.setProvider(sourceBooking.getProvider());
+            duplicate.setConfirmationCode(sourceBooking.getConfirmationCode());
+            duplicate.setStartsAt(sourceBooking.getStartsAt());
+            duplicate.setEndsAt(sourceBooking.getEndsAt());
+            duplicate.setTimeZone(sourceBooking.getTimeZone());
+            duplicate.setAddress(sourceBooking.getAddress());
+            duplicate.setPlace(clonePlace(sourceBooking.getPlace()));
+            duplicate.setOrigin(clonePlace(sourceBooking.getOrigin()));
+            duplicate.setCarrierCode(sourceBooking.getCarrierCode());
+            duplicate.setVehicleNumber(sourceBooking.getVehicleNumber());
+            duplicate.setSeat(sourceBooking.getSeat());
+            duplicate.setBookingClass(sourceBooking.getBookingClass());
+            duplicate.setPriceAmount(sourceBooking.getPriceAmount());
+            duplicate.setPriceCurrency(sourceBooking.getPriceCurrency());
+            duplicate.setSource(sourceBooking.getSource());
+            bookings.save(duplicate);
+        }
+
+        return TripDto.of(copy, 1, TripRole.OWNER);
+    }
+
     @Transactional
     public void delete(UUID tripId, UUID callerId) {
         Trip trip = access(tripId, callerId).requireRole(TripRole.OWNER).trip();
@@ -168,6 +236,14 @@ public class TripService {
             throw ApiException.badRequest("The trip owner cannot be removed");
         }
         members.delete(member);
+    }
+
+    private static Place clonePlace(Place from) {
+        if (from == null || from.isEmpty()) {
+            return new Place();
+        }
+        return new Place(from.getName(), from.getCity(), from.getCountryCode(), from.getLatitude(),
+                from.getLongitude(), from.getIataCode());
     }
 
     private static void validateDateRange(java.time.LocalDate start, java.time.LocalDate end) {

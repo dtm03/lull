@@ -39,9 +39,11 @@ export function BookingRow({
         )}
       </View>
 
-      <View style={styles.marker}>
-        <BookingTypeIcon type={booking.type} size={22} />
+      <View style={styles.dotColumn}>
+        <View style={styles.timelineDot} />
       </View>
+
+      <BookingTypeIcon type={booking.type} size={20} />
 
       <View style={styles.body}>
         <Text style={typography.subheading} numberOfLines={2}>
@@ -76,23 +78,30 @@ function subtitle(booking: Booking): string {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm + 2,
+    alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
+    shadowColor: colors.cardShadow,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.85,
+    shadowRadius: 18,
+    elevation: 2,
   },
   rowPressed: { backgroundColor: colors.surfaceMuted },
-  timeColumn: { width: 46, gap: 2 },
-  time: { fontSize: 15, fontWeight: '700', color: colors.text },
-  marker: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
+  timeColumn: { width: 44, gap: 2 },
+  time: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
+  dotColumn: { width: 12, alignItems: 'center', justifyContent: 'center' },
+  timelineDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.sun,
   },
   body: { flex: 1, gap: 2 },
   hint: { fontSize: 11, color: colors.textMuted, marginTop: 2 },

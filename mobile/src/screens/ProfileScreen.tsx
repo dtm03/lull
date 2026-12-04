@@ -3,9 +3,10 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { profileApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import { BrandMark } from '../components/BrandMark';
 import { WorldVisitMap } from '../components/WorldVisitMap';
 import { Button, Card, ErrorNotice, Loading, Screen } from '../components/ui';
-import { colors, radius, spacing, typography } from '../theme';
+import { colors, fontFamily, radius, spacing, typography } from '../theme';
 import { countryFlag, formatDateOnly } from '../utils/format';
 
 export function ProfileScreen() {
@@ -20,6 +21,7 @@ export function ProfileScreen() {
   return (
     <Screen style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
+        <BrandMark size="sm" style={styles.brand} />
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials(user?.displayName)}</Text>
@@ -157,18 +159,23 @@ function initials(name?: string): string {
 const styles = StyleSheet.create({
   screen: { padding: 0 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  brand: { marginBottom: spacing.xs },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
   },
-  avatarText: { color: colors.textMuted, fontSize: 22, fontWeight: '600' },
+  avatarText: {
+    color: colors.ink,
+    fontSize: 22,
+    fontFamily: fontFamily.semibold,
+  },
   identityText: { flex: 1, gap: 2 },
   statRow: { flexDirection: 'row', gap: spacing.sm },
   stat: {

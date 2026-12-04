@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '../api/client';
+import { BrandMark } from '../components/BrandMark';
+import { LullOrb } from '../components/LullOrb';
 import { Button, Field, Screen } from '../components/ui';
 import { DEMO_MODE } from '../config';
-import { colors, spacing, typography } from '../theme';
+import { colors, fontFamily, spacing, typography } from '../theme';
 import { useAuth } from './AuthContext';
 
 export function SignInScreen() {
@@ -50,10 +52,13 @@ export function SignInScreen() {
     <Screen scroll>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
-          <Text style={styles.logo}>{'\u{1F30D}'}</Text>
-          <Text style={typography.title}>Travel Planner</Text>
+          <View style={styles.heroOrb}>
+            <LullOrb size={72} glow />
+          </View>
+          <BrandMark size="lg" />
+          <Text style={styles.tagline}>A calm trip planner</Text>
           <Text style={typography.caption}>
-            Every flight, stay and meal from every trip, in one place.
+            Every flight, stay and meal from every trip — gathered without the rush.
           </Text>
           {DEMO_MODE && (
             <Text style={styles.demoHint}>
@@ -130,8 +135,14 @@ export function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xxl },
-  logo: { fontSize: 56 },
+  header: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
+  heroOrb: { marginBottom: spacing.sm },
+  tagline: {
+    fontSize: 15,
+    fontFamily: fontFamily.medium,
+    color: colors.textMuted,
+    marginTop: -4,
+  },
   form: { gap: spacing.md },
   error: { color: colors.danger, fontSize: 14 },
   demoHint: {

@@ -1,19 +1,40 @@
+/** Calm “lull” palette — warm paper, soft sky, peach wash, orange sun accent. */
 export const colors = {
-  background: '#F6F7F9',
-  surface: '#FFFFFF',
-  surfaceMuted: '#EFF1F4',
-  border: '#E3E6EB',
-  text: '#111827',
-  textMuted: '#6B7280',
-  textInverse: '#FFFFFF',
-  primary: '#0F766E',
-  primaryDark: '#0B5A54',
-  primarySoft: '#E0F2F0',
-  accent: '#F97316',
-  danger: '#DC2626',
-  success: '#15803D',
-  warning: '#B45309',
-  warningSoft: '#FEF3C7',
+  paper: '#FBF3E7',
+  sky: '#A9CCDD',
+  sun: '#F2A35E',
+  peach: '#F8D9BC',
+  ink: '#3D3634',
+
+  background: '#FBF3E7',
+  surface: '#FDF9F3',
+  surfaceMuted: '#F5EBDF',
+  border: 'rgba(61, 54, 52, 0.11)',
+  text: '#3D3634',
+  textMuted: 'rgba(61, 54, 52, 0.64)',
+  textInverse: '#3D3634',
+
+  primary: '#F2A35E',
+  primaryDark: '#D98B45',
+  primarySoft: 'rgba(242, 163, 94, 0.22)',
+  accent: '#A9CCDD',
+  accentSoft: 'rgba(169, 204, 221, 0.45)',
+
+  danger: '#C45C4A',
+  success: '#5A8F6E',
+  warning: '#B87A3D',
+  warningSoft: 'rgba(248, 217, 188, 0.65)',
+
+  sunGlow: 'rgba(242, 163, 94, 0.18)',
+  sunGlowOuter: 'rgba(242, 163, 94, 0.1)',
+  cardShadow: 'rgba(176, 110, 60, 0.12)',
+} as const;
+
+export const fontFamily = {
+  regular: 'Manrope_400Regular',
+  medium: 'Manrope_500Medium',
+  semibold: 'Manrope_600SemiBold',
+  bold: 'Manrope_700Bold',
 } as const;
 
 export const spacing = {
@@ -26,28 +47,63 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 22,
   pill: 999,
 } as const;
 
 export const typography = {
-  title: { fontSize: 28, fontWeight: '700' as const, color: colors.text },
-  heading: { fontSize: 20, fontWeight: '700' as const, color: colors.text },
-  subheading: { fontSize: 16, fontWeight: '600' as const, color: colors.text },
-  body: { fontSize: 15, fontWeight: '400' as const, color: colors.text },
-  caption: { fontSize: 13, fontWeight: '400' as const, color: colors.textMuted },
-  label: { fontSize: 12, fontWeight: '600' as const, color: colors.textMuted },
+  title: {
+    fontSize: 28,
+    fontFamily: fontFamily.bold,
+    color: colors.text,
+    letterSpacing: -0.5,
+  },
+  heading: {
+    fontSize: 20,
+    fontFamily: fontFamily.bold,
+    color: colors.text,
+    letterSpacing: -0.3,
+  },
+  subheading: {
+    fontSize: 16,
+    fontFamily: fontFamily.semibold,
+    color: colors.text,
+  },
+  body: {
+    fontSize: 15,
+    fontFamily: fontFamily.regular,
+    color: colors.text,
+    lineHeight: 22,
+  },
+  caption: {
+    fontSize: 13,
+    fontFamily: fontFamily.regular,
+    color: colors.textMuted,
+    lineHeight: 20,
+  },
+  label: {
+    fontSize: 13,
+    fontFamily: fontFamily.semibold,
+    color: colors.textMuted,
+  },
+  brand: {
+    fontSize: 20,
+    fontFamily: fontFamily.bold,
+    color: colors.text,
+    letterSpacing: -0.4,
+  },
 } as const;
 
-/** Each booking type gets its own colour and glyph so the itinerary is scannable. */
+/** Booking types use sky vs peach tones so the day reads at a glance. */
 export const bookingVisuals = {
-  FLIGHT: { icon: '\u2708', color: '#2563EB', label: 'Flight' },
-  TRAIN: { icon: '\u{1F686}', color: '#7C3AED', label: 'Train' },
-  HOTEL: { icon: '\u{1F3E8}', color: '#0F766E', label: 'Stay' },
-  ACTIVITY: { icon: '\u{1F3AF}', color: '#F97316', label: 'Activity' },
-  RESTAURANT: { icon: '\u{1F37D}', color: '#DB2777', label: 'Restaurant' },
-  TRANSPORT: { icon: '\u{1F699}', color: '#0891B2', label: 'Transport' },
-  OTHER: { icon: '\u{1F4CC}', color: '#6B7280', label: 'Other' },
+  FLIGHT: { icon: '\u2708', color: colors.ink, fill: 'rgba(169, 204, 221, 0.55)', label: 'Flight' },
+  TRAIN: { icon: '\u{1F686}', color: colors.ink, fill: 'rgba(169, 204, 221, 0.55)', label: 'Train' },
+  HOTEL: { icon: '\u{1F3E8}', color: colors.ink, fill: colors.peach, label: 'Stay' },
+  ACTIVITY: { icon: '\u{1F3AF}', color: colors.ink, fill: 'rgba(242, 163, 94, 0.35)', label: 'Activity' },
+  RESTAURANT: { icon: '\u{1F37D}', color: colors.ink, fill: colors.peach, label: 'Restaurant' },
+  TRANSPORT: { icon: '\u{1F699}', color: colors.ink, fill: 'rgba(169, 204, 221, 0.4)', label: 'Transport' },
+  OTHER: { icon: '\u{1F4CC}', color: colors.textMuted, fill: colors.surfaceMuted, label: 'Other' },
 } as const;
