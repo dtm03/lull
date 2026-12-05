@@ -1,4 +1,4 @@
-# Travel Planner
+# lull - Travel Planner
 
 Plan trips in one place: flights, stays, restaurants, and activities on a timeline and map;
 import tickets into an inbox and attach them to the right trip; browse public itineraries in
