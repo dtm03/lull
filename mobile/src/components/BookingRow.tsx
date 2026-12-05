@@ -7,6 +7,8 @@ import { colors, radius, spacing, typography } from '../theme';
 import { formatTime } from '../utils/format';
 import { openBookingInMaps } from '../utils/openMaps';
 
+const MAPS_ON_TAP = new Set(['HOTEL', 'ACTIVITY', 'RESTAURANT', 'OTHER']);
+
 export function BookingRow({
   booking,
   onEdit,
@@ -15,7 +17,12 @@ export function BookingRow({
   /** Long-press opens the editor when the user can change the trip. */
   onEdit?: () => void;
 }) {
+  const mapsOnTap = MAPS_ON_TAP.has(booking.type);
+
   async function handlePress() {
+    if (!mapsOnTap) {
+      return;
+    }
     const opened = await openBookingInMaps(booking);
     if (!opened) {
       Alert.alert(
@@ -25,13 +32,8 @@ export function BookingRow({
     }
   }
 
-  return (
-    <Pressable
-      onPress={handlePress}
-      onLongPress={onEdit}
-      delayLongPress={400}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-    >
+  const body = (
+    <>
       <View style={styles.timeColumn}>
         <Text style={styles.time}>{booking.startsAt ? formatTime(booking.startsAt) : '--:--'}</Text>
         {!!booking.endsAt && booking.type !== 'HOTEL' && (
@@ -53,9 +55,26 @@ export function BookingRow({
           {subtitle(booking)}
         </Text>
         {!!onEdit && (
-          <Text style={styles.hint}>Tap for Maps · hold to edit</Text>
+          <Text style={styles.hint}>
+            {mapsOnTap ? 'Tap for Maps · hold to edit' : 'Hold to edit'}
+          </Text>
         )}
       </View>
+    </>
+  );
+
+  if (!mapsOnTap && !onEdit) {
+    return <View style={styles.row}>{body}</View>;
+  }
+
+  return (
+    <Pressable
+      onPress={mapsOnTap ? handlePress : undefined}
+      onLongPress={onEdit}
+      delayLongPress={400}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
+      {body}
     </Pressable>
   );
 }

@@ -28,6 +28,12 @@ const headerStyle = {
   headerShadowVisible: false,
   headerTintColor: colors.text,
   headerTitleStyle: { fontFamily: 'Manrope_600SemiBold' },
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
+
+const hiddenHeader = {
+  headerShown: false,
+  headerBackVisible: false,
 } as const;
 
 function TripsNavigator() {
@@ -41,32 +47,32 @@ function TripsNavigator() {
       <TripsStack.Screen
         name="TripDetail"
         component={TripDetailScreen}
-        options={{ title: '', headerBackTitle: 'Trips' }}
+        options={{ headerShown: false }}
       />
       <TripsStack.Screen
         name="CreateTrip"
         component={CreateTripScreen}
-        options={{ title: 'New trip' }}
+        options={hiddenHeader}
       />
       <TripsStack.Screen
         name="ImportTicket"
         component={ImportTicketScreen}
-        options={{ title: 'Import' }}
+        options={hiddenHeader}
       />
       <TripsStack.Screen
         name="AddBooking"
         component={AddBookingScreen}
-        options={{ title: 'Add activity' }}
+        options={hiddenHeader}
       />
       <TripsStack.Screen
         name="EditBooking"
         component={EditBookingScreen}
-        options={{ title: 'Edit activity' }}
+        options={hiddenHeader}
       />
       <TripsStack.Screen
         name="ShareTrip"
         component={ShareTripScreen}
-        options={{ title: 'Share this trip' }}
+        options={hiddenHeader}
       />
     </TripsStack.Navigator>
   );
@@ -83,27 +89,27 @@ function DiscoverNavigator() {
       <DiscoverStack.Screen
         name="TripDetail"
         component={TripDetailScreen}
-        options={{ title: '', headerBackTitle: 'Discover' }}
+        options={{ headerShown: false }}
       />
       <DiscoverStack.Screen
         name="ImportTicket"
         component={ImportTicketScreen}
-        options={{ title: 'Import' }}
+        options={hiddenHeader}
       />
       <DiscoverStack.Screen
         name="AddBooking"
         component={AddBookingScreen}
-        options={{ title: 'Add activity' }}
+        options={hiddenHeader}
       />
       <DiscoverStack.Screen
         name="EditBooking"
         component={EditBookingScreen}
-        options={{ title: 'Edit activity' }}
+        options={hiddenHeader}
       />
       <DiscoverStack.Screen
         name="ShareTrip"
         component={ShareTripScreen}
-        options={{ title: 'Share this trip' }}
+        options={hiddenHeader}
       />
     </DiscoverStack.Navigator>
   );
@@ -121,12 +127,19 @@ function AppTabs() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.sun,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.ink,
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          paddingTop: 4,
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'transparent',
+          borderTopWidth: 0,
+          elevation: 0,
+          paddingTop: 2,
         },
+        tabBarBackground: () => null,
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarLabelStyle: { fontFamily: 'Manrope_600SemiBold', fontSize: 11 },
       }}
     >

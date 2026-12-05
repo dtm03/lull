@@ -268,35 +268,7 @@ export function seedBookingsByTrip(): Map<string, Booking[]> {
 }
 
 export function seedInbox(): Booking[] {
-  return [
-    {
-      id: DEMO_IDS.inboxBooking,
-      type: 'TRAIN',
-      title: 'Madrid → Barcelona',
-      provider: 'Renfe',
-      confirmationCode: 'RENF9981',
-      startsAt: '2026-04-11T09:15:00Z',
-      vehicleNumber: 'AVE 03121',
-      priceAmount: 62.5,
-      priceCurrency: 'EUR',
-      source: 'IMPORT_TEXT',
-      origin: {
-        city: 'Madrid',
-        countryCode: 'ES',
-        latitude: 40.4719,
-        longitude: -3.5626,
-        iataCode: 'MAD',
-      },
-      place: {
-        city: 'Barcelona',
-        countryCode: 'ES',
-        latitude: 41.2971,
-        longitude: 2.0785,
-        iataCode: 'BCN',
-      },
-      createdAt: '2026-03-20T07:00:00Z',
-    },
-  ];
+  return [];
 }
 
 export function seedMembers(tripId: string): TripMember[] {

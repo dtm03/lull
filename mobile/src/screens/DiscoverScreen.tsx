@@ -3,15 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { tripsApi } from '../api/endpoints';
-import { CalmHero } from '../components/CalmHero';
 import { TripCard } from '../components/TripCard';
-import { EmptyState, ErrorNotice, Loading, Screen } from '../components/ui';
+import { EmptyState, ErrorNotice, Loading, PageTitle, Screen } from '../components/ui';
 import type { DiscoverStackParams } from '../navigation/types';
+import { usePageInsets } from '../layout';
 import { spacing } from '../theme';
 
 type Props = NativeStackScreenProps<DiscoverStackParams, 'Discover'>;
 
 export function DiscoverScreen({ navigation }: Props) {
+  const pageInsets = usePageInsets();
   const feed = useQuery({ queryKey: ['trips', 'discover'], queryFn: tripsApi.discover });
 
   return (
@@ -19,16 +20,12 @@ export function DiscoverScreen({ navigation }: Props) {
       <FlatList
         data={feed.data ?? []}
         keyExtractor={(trip) => trip.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, pageInsets]}
         refreshing={feed.isRefetching}
         onRefresh={() => feed.refetch()}
         ListHeaderComponent={
           <View style={styles.header}>
-            <CalmHero
-              eyebrow="Wander slowly"
-              title="Discover"
-              subtitle="Trips other travellers have made public — open one to see the route they actually took."
-            />
+            <PageTitle>Discover journeys</PageTitle>
             {feed.isError && (
               <ErrorNotice
                 message={(feed.error as Error).message}
@@ -61,6 +58,6 @@ export function DiscoverScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   screen: { padding: 0 },
-  list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  header: { gap: spacing.sm, marginBottom: spacing.xs },
+  list: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  header: { gap: spacing.sm, marginBottom: 0 },
 });

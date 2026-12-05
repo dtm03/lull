@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { profileApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
-import { BrandMark } from '../components/BrandMark';
 import { WorldVisitMap } from '../components/WorldVisitMap';
 import { Button, Card, ErrorNotice, Loading, Screen } from '../components/ui';
+import { usePageInsets } from '../layout';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
 import { countryFlag, formatDateOnly } from '../utils/format';
 
 export function ProfileScreen() {
-  const { user, signOut, biometricAvailable, biometricEnabled, setBiometricEnabled } = useAuth();
+  const pageInsets = usePageInsets();
+  const { user, signOut } = useAuth();
   const stats = useQuery({ queryKey: ['profile', 'stats'], queryFn: profileApi.stats });
 
   const visitedCodes = useMemo(
@@ -20,8 +21,7 @@ export function ProfileScreen() {
 
   return (
     <Screen style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <BrandMark size="sm" style={styles.brand} />
+      <ScrollView contentContainerStyle={[styles.content, pageInsets]}>
         <View style={styles.identity}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials(user?.displayName)}</Text>
@@ -107,30 +107,10 @@ export function ProfileScreen() {
                 </Card>
               </>
             )}
+
+            <Button title="Sign out" onPress={signOut} />
           </>
         )}
-
-        <Text style={[typography.heading, styles.sectionSpacing]}>Settings</Text>
-        <Card>
-          <View style={styles.settingRow}>
-            <View style={styles.settingText}>
-              <Text style={typography.subheading}>Unlock with Face ID</Text>
-              <Text style={typography.caption}>
-                {biometricAvailable
-                  ? 'Ask for your face or fingerprint when reopening the app.'
-                  : 'This device has no biometrics set up.'}
-              </Text>
-            </View>
-            <Switch
-              value={biometricEnabled}
-              disabled={!biometricAvailable}
-              onValueChange={setBiometricEnabled}
-              trackColor={{ true: colors.primary, false: colors.border }}
-            />
-          </View>
-        </Card>
-
-        <Button title="Sign out" variant="danger" onPress={signOut} />
       </ScrollView>
     </Screen>
   );
@@ -158,8 +138,7 @@ function initials(name?: string): string {
 
 const styles = StyleSheet.create({
   screen: { padding: 0 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  brand: { marginBottom: spacing.xs },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: {
     width: 60,
@@ -196,7 +175,4 @@ const styles = StyleSheet.create({
   countryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flag: { fontSize: 26 },
   countryText: { flex: 1, gap: 2 },
-  sectionSpacing: { marginTop: spacing.lg },
-  settingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  settingText: { flex: 1, gap: 2 },
 });

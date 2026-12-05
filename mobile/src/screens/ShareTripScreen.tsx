@@ -1,11 +1,14 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
 import { tripsApi } from '../api/endpoints';
 import type { TripRole, TripVisibility } from '../api/types';
-import { Badge, Button, Card, Field, Loading, Screen } from '../components/ui';
+import { FormScreenShell } from '../components/FormScreenShell';
+import { Badge, Button, Card, Field, Loading } from '../components/ui';
+import { contentTopInset } from '../layout';
 import type { TripsStackParams } from '../navigation/types';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -17,12 +20,21 @@ const VISIBILITIES: { value: TripVisibility; label: string; hint: string }[] = [
   { value: 'PUBLIC', label: 'Public', hint: 'Listed in Discover for everyone' },
 ];
 
-export function ShareTripScreen({ route }: Props) {
+export function ShareTripScreen({ route, navigation }: Props) {
   const { tripId } = route.params;
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const topInset = contentTopInset(insets.top);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<TripRole>('EDITOR');
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: false,
+      headerBackVisible: false,
+    });
+  }, [navigation]);
 
   const trip = useQuery({ queryKey: ['trip', tripId], queryFn: () => tripsApi.get(tripId) });
   const members = useQuery({
@@ -56,7 +68,7 @@ export function ShareTripScreen({ route }: Props) {
   });
 
   return (
-    <Screen scroll>
+    <FormScreenShell topInset={topInset} onBack={() => navigation.goBack()}>
       <Text style={typography.heading}>Who can see this trip</Text>
       <View style={styles.optionRow}>
         {VISIBILITIES.map((option) => {
@@ -147,7 +159,7 @@ export function ShareTripScreen({ route }: Props) {
           )}
         </Card>
       ))}
-    </Screen>
+    </FormScreenShell>
   );
 }
 

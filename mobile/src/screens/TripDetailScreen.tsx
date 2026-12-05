@@ -1,13 +1,34 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ApiError } from '../api/client';
 import { bookingsApi, tripsApi } from '../api/endpoints';
 import type { Booking, Place } from '../api/types';
 import { BookingRow } from '../components/BookingRow';
 import { LeafletMap, MapLine, MapMarker } from '../components/LeafletMap';
-import { Badge, Button, EmptyState, ErrorNotice, Loading, Screen } from '../components/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorNotice,
+  Field,
+  Loading,
+  Screen,
+  ScreenHeaderRow,
+} from '../components/ui';
+import { TAB_BAR_CLEARANCE, contentTopInset } from '../layout';
 import type { TripScreensParams } from '../navigation/types';
 import { colors, radius, spacing, typography } from '../theme';
 import { bookingLabels, iconMuted } from '../theme/icons';
@@ -25,7 +46,11 @@ const TAB_LABELS: Record<Tab, string> = {
 export function TripDetailScreen({ route, navigation }: Props) {
   const { tripId } = route.params;
   const [tab, setTab] = useState<Tab>('itinerary');
+  const [noteEditorOpen, setNoteEditorOpen] = useState(false);
+  const [draftSummary, setDraftSummary] = useState('');
+  const [noteError, setNoteError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
 
   const trip = useQuery({ queryKey: ['trip', tripId], queryFn: () => tripsApi.get(tripId) });
   const bookings = useQuery({
@@ -41,6 +66,19 @@ export function TripDetailScreen({ route, navigation }: Props) {
   const canEdit = trip.data?.myRole === 'OWNER' || trip.data?.myRole === 'EDITOR';
   const canSaveCopy =
     !!trip.data && !canEdit && trip.data.visibility === 'PUBLIC' && trip.data.myRole == null;
+
+  const saveNote = useMutation({
+    mutationFn: () =>
+      tripsApi.update(tripId, { summary: draftSummary.trim() || undefined }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['trip', tripId], updated);
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
+      setNoteEditorOpen(false);
+      setNoteError(null);
+    },
+    onError: (caught) =>
+      setNoteError(caught instanceof ApiError ? caught.message : 'Could not save the note'),
+  });
 
   const saveCopy = useMutation({
     mutationFn: () => tripsApi.copy(tripId),
@@ -87,14 +125,41 @@ export function TripDetailScreen({ route, navigation }: Props) {
     );
   }
 
+  const showShare = canEdit;
+  const showBookmark = canSaveCopy;
+
   return (
-    <Screen style={styles.screen}>
-      <LinearGradient
-        colors={[colors.sky, '#D4E4EE', colors.peach, colors.paper]}
-        locations={[0, 0.35, 0.7, 1]}
-        style={styles.header}
-      >
-        <Text style={typography.title}>{trip.data.title}</Text>
+    <Screen style={styles.screen} immersive>
+      <View style={[styles.header, { paddingTop: contentTopInset(insets.top) }]}>
+        <ScreenHeaderRow
+          title={trip.data.title}
+          onBack={() => navigation.goBack()}
+          right={
+            showShare ? (
+              <Pressable
+                onPress={() => navigation.navigate('ShareTrip', { tripId })}
+                hitSlop={8}
+                accessibilityLabel="Share trip"
+              >
+                <Ionicons name="share-outline" size={22} color={colors.ink} />
+              </Pressable>
+            ) : showBookmark ? (
+              <Pressable
+                onPress={() => saveCopy.mutate()}
+                disabled={saveCopy.isPending}
+                hitSlop={8}
+                accessibilityLabel="Save to my trips"
+              >
+                {saveCopy.isPending ? (
+                  <ActivityIndicator size="small" color={colors.ink} />
+                ) : (
+                  <Ionicons name="bookmark-outline" size={22} color={colors.ink} />
+                )}
+              </Pressable>
+            ) : undefined
+          }
+        />
+
         <Text style={typography.caption}>
           {formatDateRange(trip.data.startDate, trip.data.endDate)}
         </Text>
@@ -111,28 +176,23 @@ export function TripDetailScreen({ route, navigation }: Props) {
         </View>
 
         {canEdit && (
-          <View style={styles.actions}>
+          <View style={styles.headerActions}>
             <Button
               title="Add activity"
-              variant="secondary"
               onPress={() => navigation.navigate('AddBooking', { tripId })}
-              style={styles.action}
+              style={styles.headerAction}
             />
             <Button
-              title="Share"
+              title="Edit note"
               variant="secondary"
-              onPress={() => navigation.navigate('ShareTrip', { tripId })}
-              style={styles.action}
+              onPress={() => {
+                setDraftSummary(trip.data.summary ?? '');
+                setNoteError(null);
+                setNoteEditorOpen(true);
+              }}
+              style={styles.headerAction}
             />
           </View>
-        )}
-
-        {canSaveCopy && (
-          <Button
-            title="Save to my trips"
-            onPress={() => saveCopy.mutate()}
-            loading={saveCopy.isPending}
-          />
         )}
 
         <View style={styles.tabs}>
@@ -148,14 +208,14 @@ export function TripDetailScreen({ route, navigation }: Props) {
             </Pressable>
           ))}
         </View>
-      </LinearGradient>
+      </View>
 
       {tab === 'tips' ? (
-        <ScrollView contentContainerStyle={styles.itinerary}>
+        <ScrollView contentContainerStyle={[styles.itinerary, { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }]}>
           {tips.isLoading && <Loading label="Working out what to watch for" />}
 
           {tips.data?.reminders.map((reminder) => (
-            <View key={reminder} style={styles.reminder}>
+            <View key={reminder} style={[styles.tipCard, styles.reminder]}>
               <Text style={styles.reminderIcon}>{'\u{1F4A1}'}</Text>
               <Text style={[typography.body, styles.reminderText]}>{reminder}</Text>
             </View>
@@ -187,7 +247,7 @@ export function TripDetailScreen({ route, navigation }: Props) {
           ))}
         </ScrollView>
       ) : tab === 'map' ? (
-        <View style={styles.mapWrapper}>
+        <View style={[styles.mapWrapper, { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }]}>
           {markers.length === 0 ? (
             <EmptyState
               icon={'\u{1F5FA}'}
@@ -199,7 +259,12 @@ export function TripDetailScreen({ route, navigation }: Props) {
           )}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.itinerary}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.itinerary,
+            { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE },
+          ]}
+        >
           {bookings.isLoading && <Loading />}
 
           {!bookings.isLoading && days.length === 0 && (
@@ -236,6 +301,41 @@ export function TripDetailScreen({ route, navigation }: Props) {
           ))}
         </ScrollView>
       )}
+
+      <Modal
+        visible={noteEditorOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setNoteEditorOpen(false)}
+      >
+        <View style={[styles.noteModal, { paddingTop: contentTopInset(insets.top) }]}>
+          <Text style={typography.heading}>Trip notes</Text>
+          <Field
+            label="Notes"
+            value={draftSummary}
+            onChangeText={setDraftSummary}
+            placeholder="Anything worth remembering about this trip"
+            multiline
+            numberOfLines={5}
+            style={styles.noteInput}
+          />
+          {!!noteError && <Text style={styles.noteError}>{noteError}</Text>}
+          <View style={styles.noteActions}>
+            <Button
+              title="Cancel"
+              variant="ghost"
+              onPress={() => setNoteEditorOpen(false)}
+              style={styles.headerAction}
+            />
+            <Button
+              title="Save"
+              onPress={() => saveNote.mutate()}
+              loading={saveNote.isPending}
+              style={styles.headerAction}
+            />
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -338,15 +438,14 @@ function hasCoordinates(place?: Place): place is Place {
 const styles = StyleSheet.create({
   screen: { padding: 0 },
   header: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
     gap: spacing.sm,
-    paddingBottom: spacing.xl,
-    marginBottom: spacing.xs,
+    paddingBottom: spacing.sm,
   },
   tripSummary: { ...typography.body, color: colors.textMuted },
   badges: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  actions: { flexDirection: 'row', gap: spacing.sm },
-  action: { flex: 1 },
+  headerActions: { flexDirection: 'row', gap: spacing.sm },
+  headerAction: { flex: 1 },
   tabs: {
     flexDirection: 'row',
     backgroundColor: 'rgba(242, 163, 94, 0.12)',
@@ -365,17 +464,19 @@ const styles = StyleSheet.create({
   },
   tabLabel: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   tabLabelActive: { color: colors.text },
-  itinerary: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
+  itinerary: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: 0,
+    gap: spacing.lg,
+  },
   day: { gap: spacing.sm },
   dayHeading: { ...typography.label, color: colors.text, letterSpacing: 0.3 },
   mapWrapper: { flex: 1, padding: spacing.lg },
   map: { flex: 1 },
   reminder: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.warningSoft,
   },
   reminderIcon: { fontSize: 18 },
   reminderText: { flex: 1 },
@@ -391,4 +492,14 @@ const styles = StyleSheet.create({
   tipLabel: { ...typography.label, width: 86 },
   tipValue: { flex: 1 },
   tipBullet: { color: colors.textMuted },
+  noteModal: {
+    flex: 1,
+    backgroundColor: colors.paper,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+  },
+  noteInput: { minHeight: 120, textAlignVertical: 'top' },
+  noteError: { color: colors.danger, fontSize: 14 },
+  noteActions: { flexDirection: 'row', gap: spacing.sm },
 });

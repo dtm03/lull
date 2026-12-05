@@ -1,40 +1,31 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { bookingsApi, tripsApi } from '../api/endpoints';
-import { CalmHero } from '../components/CalmHero';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { tripsApi } from '../api/endpoints';
 import { TripCard } from '../components/TripCard';
-import { Button, Card, EmptyState, ErrorNotice, Loading, Screen } from '../components/ui';
+import { Button, EmptyState, ErrorNotice, Loading, PageTitle, Screen } from '../components/ui';
 import type { TripsStackParams } from '../navigation/types';
-import { colors, spacing, typography } from '../theme';
+import { usePageInsets } from '../layout';
+import { spacing } from '../theme';
 
 type Props = NativeStackScreenProps<TripsStackParams, 'MyTrips'>;
 
 export function MyTripsScreen({ navigation }: Props) {
+  const pageInsets = usePageInsets();
   const trips = useQuery({ queryKey: ['trips', 'mine'], queryFn: tripsApi.mine });
-  const inbox = useQuery({ queryKey: ['bookings', 'inbox'], queryFn: bookingsApi.inbox });
-
-  const waiting = inbox.data?.length ?? 0;
 
   return (
     <Screen style={styles.screen}>
       <FlatList
         data={trips.data ?? []}
         keyExtractor={(trip) => trip.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, pageInsets]}
         refreshing={trips.isRefetching}
-        onRefresh={() => {
-          trips.refetch();
-          inbox.refetch();
-        }}
+        onRefresh={() => trips.refetch()}
         ListHeaderComponent={
           <View style={styles.header}>
-            <CalmHero
-              eyebrow="Your journeys"
-              title="Where will you drift next?"
-              subtitle="Every flight, stay, and plan — gently in one place."
-            />
+            <PageTitle>Your journeys</PageTitle>
 
             <View style={styles.actions}>
               <Button
@@ -49,17 +40,6 @@ export function MyTripsScreen({ navigation }: Props) {
                 style={styles.action}
               />
             </View>
-
-            {waiting > 0 && (
-              <Card onPress={() => navigation.navigate('ImportTicket')} style={styles.inboxCard}>
-                <Text style={typography.subheading}>
-                  {waiting} imported {waiting === 1 ? 'booking' : 'bookings'} to file
-                </Text>
-                <Text style={typography.caption}>
-                  Tap to see which trip each one belongs to.
-                </Text>
-              </Card>
-            )}
 
             {trips.isError && (
               <ErrorNotice
@@ -92,12 +72,8 @@ export function MyTripsScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   screen: { padding: 0 },
-  list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  header: { gap: spacing.md, marginBottom: spacing.xs },
+  list: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  header: { gap: spacing.md, marginBottom: 0 },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },
-  inboxCard: {
-    backgroundColor: colors.primarySoft,
-    borderColor: 'rgba(242, 163, 94, 0.45)',
-  },
 });

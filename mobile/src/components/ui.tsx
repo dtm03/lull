@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -10,18 +11,97 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
-import { LullOrb } from './LullOrb';
+import { LullBackground } from './LullBackground';
+
+export function PageTitle({ children }: { children: string }) {
+  return <Text style={typography.title}>{children}</Text>;
+}
+
+const HEADER_SIDE = 44;
+
+/** Chevron back only — no stack header bar. */
+export function ScreenBackButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={12}
+      style={backOnlyStyles.button}
+      accessibilityRole="button"
+      accessibilityLabel="Go back"
+    >
+      <Ionicons name="chevron-back" size={26} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+const backOnlyStyles = StyleSheet.create({
+  button: { alignSelf: 'flex-start', marginLeft: -4 },
+});
+
+/** Back (left), title (center), optional action (right) — one row under the notch. */
+export function ScreenHeaderRow({
+  title,
+  onBack,
+  right,
+}: {
+  title: string;
+  onBack: () => void;
+  right?: React.ReactNode;
+}) {
+  return (
+    <View style={headerRowStyles.bar}>
+      <Pressable
+        onPress={onBack}
+        style={headerRowStyles.side}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+      >
+        <Ionicons name="chevron-back" size={26} color={colors.ink} />
+      </Pressable>
+      <Text style={headerRowStyles.title} numberOfLines={1}>
+        {title}
+      </Text>
+      <View style={headerRowStyles.side}>{right}</View>
+    </View>
+  );
+}
+
+const headerRowStyles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: HEADER_SIDE,
+    marginHorizontal: -spacing.xs,
+  },
+  side: {
+    width: HEADER_SIDE,
+    height: HEADER_SIDE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 17,
+    fontFamily: fontFamily.semibold,
+    color: colors.text,
+    letterSpacing: -0.2,
+  },
+});
 
 export function Screen({
   children,
   scroll = false,
   style,
+  /** When true, only horizontal safe-area inset (e.g. trip detail under custom header). */
+  immersive = false,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
   style?: ViewStyle;
+  immersive?: boolean;
 }) {
   const content = scroll ? (
     <ScrollView
@@ -34,7 +114,12 @@ export function Screen({
   ) : (
     <View style={[styles.screenContent, styles.flex, style]}>{children}</View>
   );
-  return <SafeAreaView style={styles.screen} edges={['top']}>{content}</SafeAreaView>;
+  return (
+    <View style={styles.screen}>
+      <LullBackground />
+      <View style={styles.safe}>{content}</View>
+    </View>
+  );
 }
 
 export function Card({
@@ -91,7 +176,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.ink : colors.sun} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.sun} />
       ) : (
         <Text
           style={[
@@ -157,11 +242,7 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.empty}>
-      {icon ? (
-        <Text style={styles.emptyIcon}>{icon}</Text>
-      ) : (
-        <LullOrb size={28} glow />
-      )}
+      {!!icon && <Text style={styles.emptyIcon}>{icon}</Text>}
       <Text style={[typography.subheading, styles.centerText]}>{title}</Text>
       <Text style={[typography.caption, styles.centerText]}>{message}</Text>
       {action}
@@ -192,10 +273,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  safe: { flex: 1 },
   screenContent: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: 0,
     gap: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.md,
   },
   flex: { flex: 1 },
   card: {
@@ -240,7 +323,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: fontFamily.bold,
   },
-  buttonLabelPrimary: { color: colors.ink },
+  buttonLabelPrimary: { color: colors.onPrimary },
   buttonLabelDark: { color: colors.text },
   buttonLabelOnDanger: { color: '#FFF8F5' },
   field: { gap: spacing.sm },

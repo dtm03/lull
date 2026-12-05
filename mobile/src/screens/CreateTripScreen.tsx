@@ -1,11 +1,14 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
 import { tripsApi } from '../api/endpoints';
 import type { TripVisibility } from '../api/types';
-import { Button, Field, Screen } from '../components/ui';
+import { FormScreenShell } from '../components/FormScreenShell';
+import { Button, Field } from '../components/ui';
+import { contentTopInset } from '../layout';
 import type { TripsStackParams } from '../navigation/types';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -19,6 +22,16 @@ const VISIBILITY_OPTIONS: { value: TripVisibility; label: string; hint: string }
 
 export function CreateTripScreen({ navigation }: Props) {
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const topInset = contentTopInset(insets.top);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: false,
+      headerBackVisible: false,
+    });
+  }, [navigation]);
+
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -53,7 +66,7 @@ export function CreateTripScreen({ navigation }: Props) {
   });
 
   return (
-    <Screen scroll>
+    <FormScreenShell topInset={topInset} onBack={() => navigation.goBack()}>
       <Field
         label="Where are you going?"
         value={title}
@@ -142,7 +155,7 @@ export function CreateTripScreen({ navigation }: Props) {
         loading={create.isPending}
         disabled={!title.trim()}
       />
-    </Screen>
+    </FormScreenShell>
   );
 }
 

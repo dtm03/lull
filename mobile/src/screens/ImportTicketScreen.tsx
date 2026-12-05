@@ -1,13 +1,16 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
 import { bookingsApi, importsApi, tripsApi } from '../api/endpoints';
 import type { Booking, ImportResponse, Trip, TripSuggestion } from '../api/types';
 import { BookingRow } from '../components/BookingRow';
-import { Badge, Button, Card, EmptyState, Field, Loading, Screen } from '../components/ui';
+import { FormScreenShell } from '../components/FormScreenShell';
+import { Badge, Button, Card, EmptyState, Field, Loading } from '../components/ui';
+import { contentTopInset } from '../layout';
 import type { TripsStackParams } from '../navigation/types';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -15,9 +18,18 @@ type Props = NativeStackScreenProps<TripsStackParams, 'ImportTicket'>;
 
 export function ImportTicketScreen({ navigation }: Props) {
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const topInset = contentTopInset(insets.top);
   const [pasted, setPasted] = useState('');
   const [lastImport, setLastImport] = useState<ImportResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: false,
+      headerBackVisible: false,
+    });
+  }, [navigation]);
 
   const inbox = useQuery({ queryKey: ['bookings', 'inbox'], queryFn: bookingsApi.inbox });
   const trips = useQuery({ queryKey: ['trips', 'mine'], queryFn: tripsApi.mine });
@@ -65,106 +77,107 @@ export function ImportTicketScreen({ navigation }: Props) {
     onError: handleFailure,
   });
 
+  const inboxMeta = new Map(
+    (lastImport?.bookings ?? []).map((item) => [
+      item.booking.id,
+      {
+        suggestions: item.suggestions,
+        warnings: item.warnings,
+        confidence: item.confidence,
+      },
+    ]),
+  );
+
   return (
-    <Screen style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={typography.title}>Import a ticket</Text>
-        <Text style={typography.caption}>
-          Drop in a flight PDF, a hotel confirmation, a calendar invite or just paste the text of
-          the email. The date and place decide which trip it is offered to.
-        </Text>
+    <FormScreenShell topInset={topInset} onBack={() => navigation.goBack()}>
+      <Text style={typography.caption}>
+        Add a flight PDF, hotel confirmation, or paste the email text, then choose which trip it
+        belongs on.
+      </Text>
 
-        <Button
-          title="Choose a file"
-          onPress={() => uploadFile.mutate()}
-          loading={uploadFile.isPending}
-        />
+      <Button
+        title="Choose a file"
+        onPress={() => uploadFile.mutate()}
+        loading={uploadFile.isPending}
+      />
 
-        <Field
-          label="Or paste the confirmation"
-          value={pasted}
-          onChangeText={setPasted}
-          placeholder={'Flight LH 1130  Frankfurt (FRA) -> Barcelona (BCN)\n12 Apr 2026  14:35'}
-          multiline
-          numberOfLines={5}
-          style={styles.multiline}
-        />
-        <Button
-          title="Read this text"
-          variant="secondary"
-          onPress={() => importText.mutate()}
-          loading={importText.isPending}
-          disabled={pasted.trim().length < 10}
-        />
+      <Field
+        label="Or paste the confirmation"
+        value={pasted}
+        onChangeText={setPasted}
+        placeholder={'Flight LH 1130  Frankfurt (FRA) -> Barcelona (BCN)\n12 Apr 2026  14:35'}
+        multiline
+        numberOfLines={5}
+        style={styles.multiline}
+      />
+      <Button
+        title="Read this text"
+        variant="secondary"
+        onPress={() => importText.mutate()}
+        loading={importText.isPending}
+        disabled={pasted.trim().length < 10}
+      />
 
-        {!!error && <Text style={styles.error}>{error}</Text>}
+      {!!error && <Text style={styles.error}>{error}</Text>}
 
-        {lastImport && (
-          <Card style={styles.resultCard}>
-            <Text style={typography.subheading}>{lastImport.message}</Text>
-            {lastImport.parseStatus === 'NEEDS_REVIEW' && (
-              <Text style={typography.caption}>
-                Some details were not clear. Check them, then file it onto a trip.
-              </Text>
-            )}
-          </Card>
+      {lastImport && (
+        <Card style={styles.resultCard}>
+          <Text style={typography.subheading}>{lastImport.message}</Text>
+        </Card>
+      )}
+
+      <View style={styles.assignSection}>
+        <Text style={typography.heading}>Add to a trip</Text>
+
+        {inbox.isLoading && <Loading />}
+
+        {!inbox.isLoading && (inbox.data?.length ?? 0) === 0 && (
+          <EmptyState
+            title="Nothing to assign yet"
+            message="Import a ticket above and it will show up here so you can pick a trip."
+          />
         )}
 
-        <View style={styles.inboxSection}>
-          <Text style={typography.heading}>Waiting to be filed</Text>
-
-          {inbox.isLoading && <Loading />}
-
-          {!inbox.isLoading && (inbox.data?.length ?? 0) === 0 && (
-            <EmptyState
-              icon={'\u2705'}
-              title="Nothing waiting"
-              message="Everything you have imported is already on a trip."
-            />
-          )}
-
-          {inbox.data?.map((booking) => (
-            <InboxItem
+        {inbox.data?.map((booking) => {
+          const meta = inboxMeta.get(booking.id);
+          return (
+            <AssignImportedBooking
               key={booking.id}
               booking={booking}
               trips={trips.data ?? []}
-              importedSuggestions={
-                lastImport?.bookings.find((item) => item.booking.id === booking.id)?.suggestions
-              }
-              warnings={
-                lastImport?.bookings.find((item) => item.booking.id === booking.id)?.warnings
-              }
-              confidence={
-                lastImport?.bookings.find((item) => item.booking.id === booking.id)?.confidence
-              }
-              onFiled={(tripId) => navigation.navigate('TripDetail', { tripId })}
+              importedSuggestions={meta?.suggestions}
+              warnings={meta?.warnings}
+              confidence={meta?.confidence}
+              onAssigned={(tripId) => {
+                setLastImport(null);
+                navigation.navigate('TripDetail', { tripId });
+              }}
             />
-          ))}
-        </View>
-      </ScrollView>
-    </Screen>
+          );
+        })}
+      </View>
+    </FormScreenShell>
   );
 }
 
-function InboxItem({
+function AssignImportedBooking({
   booking,
   trips,
   importedSuggestions,
   warnings,
   confidence,
-  onFiled,
+  onAssigned,
 }: {
   booking: Booking;
   trips: Trip[];
   importedSuggestions?: TripSuggestion[];
   warnings?: string[];
   confidence?: number;
-  onFiled: (tripId: string) => void;
+  onAssigned: (tripId: string) => void;
 }) {
   const queryClient = useQueryClient();
   const [showAllTrips, setShowAllTrips] = useState(false);
 
-  // Suggestions arrive with a fresh import; for older inbox items they are fetched on demand.
   const fetched = useQuery({
     queryKey: ['suggestions', booking.id],
     queryFn: () => importsApi.suggestionsFor(booking.id),
@@ -172,12 +185,12 @@ function InboxItem({
   });
   const suggestions = importedSuggestions ?? fetched.data ?? [];
 
-  const fileIt = useMutation({
+  const assign = useMutation({
     mutationFn: (tripId: string) => bookingsApi.assignToTrip(booking.id, tripId),
     onSuccess: (_updated, tripId) => {
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       queryClient.invalidateQueries({ queryKey: ['trips'] });
-      onFiled(tripId);
+      onAssigned(tripId);
     },
   });
 
@@ -187,7 +200,7 @@ function InboxItem({
   });
 
   return (
-    <Card style={styles.inboxItem}>
+    <Card style={styles.assignCard}>
       <BookingRow booking={booking} />
 
       {confidence !== undefined && (
@@ -207,11 +220,11 @@ function InboxItem({
 
       {suggestions.length > 0 && (
         <View style={styles.suggestions}>
-          <Text style={typography.label}>SUGGESTED TRIP</Text>
+          <Text style={typography.label}>SUGGESTED TRIPS</Text>
           {suggestions.map((suggestion) => (
             <Pressable
               key={suggestion.tripId}
-              onPress={() => fileIt.mutate(suggestion.tripId)}
+              onPress={() => assign.mutate(suggestion.tripId)}
               style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}
             >
               <View style={styles.suggestionText}>
@@ -226,12 +239,12 @@ function InboxItem({
 
       {suggestions.length === 0 && !fetched.isLoading && (
         <Text style={typography.caption}>
-          No trip matched this one. Pick one yourself, or add the date first.
+          No trip matched automatically. Pick one from your list below.
         </Text>
       )}
 
       <Button
-        title={showAllTrips ? 'Hide other trips' : 'File into another trip'}
+        title={showAllTrips ? 'Hide trips' : 'Choose another trip'}
         variant="ghost"
         onPress={() => setShowAllTrips((value) => !value)}
       />
@@ -246,7 +259,8 @@ function InboxItem({
               key={trip.id}
               title={trip.title}
               variant="secondary"
-              onPress={() => fileIt.mutate(trip.id)}
+              onPress={() => assign.mutate(trip.id)}
+              loading={assign.isPending}
             />
           ))}
         </View>
@@ -263,13 +277,11 @@ function InboxItem({
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 0 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   multiline: { minHeight: 110, textAlignVertical: 'top' },
   error: { color: colors.danger, fontSize: 14 },
   resultCard: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  inboxSection: { gap: spacing.md, marginTop: spacing.lg },
-  inboxItem: { gap: spacing.sm },
+  assignSection: { gap: spacing.md, marginTop: spacing.lg },
+  assignCard: { gap: spacing.sm },
   warning: { color: colors.warning, fontSize: 13 },
   suggestions: { gap: spacing.sm },
   suggestion: {

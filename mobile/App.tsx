@@ -8,10 +8,10 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/auth/AuthContext';
-import { DemoModeBanner } from './src/components/DemoModeBanner';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { colors } from './src/theme';
 
@@ -42,9 +42,10 @@ export default function App() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <StatusBar style="dark" />
-            <DemoModeBanner />
-            <RootNavigator />
+            <View style={{ flex: 1 }}>
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </View>
           </AuthProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

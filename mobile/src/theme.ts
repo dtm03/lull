@@ -6,13 +6,17 @@ export const colors = {
   peach: '#F8D9BC',
   ink: '#3D3634',
 
+  /** Solid fill behind the gradient (warm peach / paper). */
   background: '#FBF3E7',
-  surface: '#FDF9F3',
+  /** Eggshell cards and inputs (former page background). */
+  surface: '#FBF3E7',
   surfaceMuted: '#F5EBDF',
   border: 'rgba(61, 54, 52, 0.11)',
   text: '#3D3634',
   textMuted: 'rgba(61, 54, 52, 0.64)',
-  textInverse: '#3D3634',
+  /** Warm gray on orange (sun) buttons — softer than ink, still readable. */
+  onPrimary: '#6E6764',
+  textInverse: '#6E6764',
 
   primary: '#F2A35E',
   primaryDark: '#D98B45',
@@ -99,11 +103,11 @@ export const typography = {
 
 /** Booking types use sky vs peach tones so the day reads at a glance. */
 export const bookingVisuals = {
-  FLIGHT: { icon: '\u2708', color: colors.ink, fill: 'rgba(169, 204, 221, 0.55)', label: 'Flight' },
-  TRAIN: { icon: '\u{1F686}', color: colors.ink, fill: 'rgba(169, 204, 221, 0.55)', label: 'Train' },
+  FLIGHT: { icon: '\u2708', color: colors.ink, fill: '#B8D4E4', label: 'Flight' },
+  TRAIN: { icon: '\u{1F686}', color: colors.ink, fill: '#B8D4E4', label: 'Train' },
   HOTEL: { icon: '\u{1F3E8}', color: colors.ink, fill: colors.peach, label: 'Stay' },
-  ACTIVITY: { icon: '\u{1F3AF}', color: colors.ink, fill: 'rgba(242, 163, 94, 0.35)', label: 'Activity' },
+  ACTIVITY: { icon: '\u{1F3AF}', color: colors.ink, fill: '#F5C99A', label: 'Activity' },
   RESTAURANT: { icon: '\u{1F37D}', color: colors.ink, fill: colors.peach, label: 'Restaurant' },
-  TRANSPORT: { icon: '\u{1F699}', color: colors.ink, fill: 'rgba(169, 204, 221, 0.4)', label: 'Transport' },
+  TRANSPORT: { icon: '\u{1F699}', color: colors.ink, fill: '#C5DCE8', label: 'Transport' },
   OTHER: { icon: '\u{1F4CC}', color: colors.textMuted, fill: colors.surfaceMuted, label: 'Other' },
 } as const;

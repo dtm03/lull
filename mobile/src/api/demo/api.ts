@@ -150,23 +150,34 @@ export const bookingsApi = {
 export const importsApi = {
   uploadFile: async (): Promise<ImportResponse> => fail(501, 'File upload is disabled in demo mode'),
   pasteText: async (text: string): Promise<ImportResponse> => {
+    const suggestions = demoSuggestionsForInbox();
+    const trimmed = text.trim();
     const booking: Booking = {
       id: `demo-import-${Date.now()}`,
-      type: 'OTHER',
-      title: text.trim().slice(0, 40) || 'Pasted confirmation',
+      type: trimmed.toLowerCase().includes('train') || trimmed.includes('→') ? 'TRAIN' : 'FLIGHT',
+      title: trimmed.slice(0, 80) || 'Imported booking',
+      startsAt: '2026-04-11T09:15:00Z',
+      provider: trimmed.toLowerCase().includes('renfe') ? 'Renfe' : undefined,
+      place: {
+        city: 'Barcelona',
+        countryCode: 'ES',
+        latitude: 41.2971,
+        longitude: 2.0785,
+        iataCode: 'BCN',
+      },
       source: 'IMPORT_TEXT',
       createdAt: new Date().toISOString(),
     };
     demoStore.addInboxBooking(booking);
     return {
-      parseStatus: 'NEEDS_REVIEW',
-      message: 'Demo import added to your inbox (not sent to a server).',
+      parseStatus: 'PARSED',
+      message: 'Found a booking. Choose a trip below.',
       bookings: [
         {
           booking,
-          confidence: 45,
-          warnings: ['Demo mode cannot parse text — adjust fields by hand if you add an editor.'],
-          suggestions: demoSuggestionsForInbox(),
+          confidence: suggestions[0]?.score ?? 70,
+          warnings: [],
+          suggestions,
         },
       ],
     };

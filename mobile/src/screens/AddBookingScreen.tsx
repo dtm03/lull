@@ -1,13 +1,16 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
 import { bookingsApi, placesApi } from '../api/endpoints';
 import type { BookingType, Place } from '../api/types';
 import { BookingTypeIcon } from '../components/BookingTypeIcon';
 import { DateTimeFields } from '../components/DateTimeFields';
-import { Button, Card, Field, Loading, Screen } from '../components/ui';
+import { FormScreenShell } from '../components/FormScreenShell';
+import { Button, Card, Field, Loading } from '../components/ui';
+import { contentTopInset } from '../layout';
 import type { TripScreensParams } from '../navigation/types';
 import { bookingLabels, iconMuted } from '../theme/icons';
 import { colors, radius, spacing, typography } from '../theme';
@@ -17,14 +20,9 @@ type AddProps = NativeStackScreenProps<TripScreensParams, 'AddBooking'>;
 type EditProps = NativeStackScreenProps<TripScreensParams, 'EditBooking'>;
 type Props = AddProps | EditProps;
 
-const TYPES: BookingType[] = [
-  'FLIGHT',
-  'HOTEL',
-  'ACTIVITY',
-  'RESTAURANT',
-  'TRAIN',
-  'TRANSPORT',
-  'OTHER',
+const TYPE_ROWS: BookingType[][] = [
+  ['FLIGHT', 'TRAIN', 'TRANSPORT'],
+  ['RESTAURANT', 'HOTEL', 'ACTIVITY', 'OTHER'],
 ];
 
 export function AddBookingScreen(props: AddProps) {
@@ -40,6 +38,15 @@ function BookingEditor({ route, navigation }: Props) {
   const bookingId = 'bookingId' in route.params ? route.params.bookingId : undefined;
   const isEdit = !!bookingId;
   const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const topInset = contentTopInset(insets.top);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: false,
+      headerBackVisible: false,
+    });
+  }, [navigation]);
 
   const existing = useQuery({
     queryKey: ['booking', bookingId],
@@ -97,32 +104,28 @@ function BookingEditor({ route, navigation }: Props) {
       setError(caught instanceof ApiError ? caught.message : 'Could not save'),
   });
 
-  if (isEdit && existing.isLoading) {
-    return (
-      <Screen>
-        <Loading />
-      </Screen>
-    );
-  }
-
-  return (
-    <Screen scroll>
-      <View style={styles.typeRow}>
-        {TYPES.map((candidate) => {
-          const selected = candidate === type;
-          return (
-            <Pressable
-              key={candidate}
-              onPress={() => setType(candidate)}
-              style={[styles.typeChip, selected && styles.typeChipSelected]}
-            >
-              <BookingTypeIcon type={candidate} size={18} />
-              <Text style={[styles.typeLabel, selected && styles.typeLabelSelected]}>
-                {bookingLabels[candidate]}
-              </Text>
-            </Pressable>
-          );
-        })}
+  const form = (
+    <>
+      <View style={styles.typePicker}>
+        {TYPE_ROWS.map((row) => (
+          <View key={row.join('-')} style={styles.typeRow}>
+            {row.map((candidate) => {
+              const selected = candidate === type;
+              return (
+                <Pressable
+                  key={candidate}
+                  onPress={() => setType(candidate)}
+                  style={[styles.typeChip, selected && styles.typeChipSelected]}
+                >
+                  <BookingTypeIcon type={candidate} size={18} />
+                  <Text style={[styles.typeLabel, selected && styles.typeLabelSelected]}>
+                    {bookingLabels[candidate]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
       </View>
 
       <Field
@@ -199,11 +202,26 @@ function BookingEditor({ route, navigation }: Props) {
         loading={save.isPending}
         disabled={!title.trim() || !startsAt}
       />
-    </Screen>
+    </>
+  );
+
+  if (isEdit && existing.isLoading) {
+    return (
+      <FormScreenShell topInset={topInset} onBack={() => navigation.goBack()}>
+        <Loading />
+      </FormScreenShell>
+    );
+  }
+
+  return (
+    <FormScreenShell topInset={topInset} onBack={() => navigation.goBack()}>
+      {form}
+    </FormScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
+  typePicker: { gap: spacing.sm },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   typeChip: {
     flexDirection: 'row',
