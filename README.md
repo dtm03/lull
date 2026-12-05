@@ -1,52 +1,72 @@
 # Travel Planner
 
-Every flight, hotel and activity from every trip in one place. Import a ticket and the app works
-out which trip it belongs to from its date and location, shows the trip as a timeline and on a
-map, shares it with friends, and keeps a running tally of the countries and cities you have been
-to.
+Plan trips in one place: flights, stays, restaurants, and activities on a timeline and map;
+import tickets into an inbox and attach them to the right trip; browse public itineraries in
+Discover; share trips with editors or viewers; and see country-level travel tips plus a profile
+of places you have visited.
 
-- `backend/` — Spring Boot 4 (Java 21), Postgres, Flyway, JWT auth
-- `mobile/` — Expo / React Native with TypeScript
-- `scripts/smoke-test.ps1` — exercises the whole API end to end
+| Part                     | Stack                                               |
+| ------------------------ | --------------------------------------------------- |
+| `backend/`               | Spring Boot 4 (Java 21), Postgres, Flyway, JWT auth |
+| `mobile/`                | Expo 58, React Native, TypeScript, React Query      |
+| `scripts/smoke-test.ps1` | End-to-end API walkthrough                          |
 
-## Running it
+## Screenshots
 
-You need Java 21, Node 20+, and Docker. All three are already set up on this machine.
+<!-- Three across, then two centered — keeps the readme from scrolling forever -->
 
-**1. Start the database**
+<p align="center">
+  <img src="docs/screenshots/my-trips.jpg" width="31%" alt="My trips" />
+  &nbsp;
+  <img src="docs/screenshots/trip-detail.jpg" width="31%" alt="Trip detail" />
+  &nbsp;
+  <img src="docs/screenshots/add-edit-activity.jpg" width="31%" alt="Add / edit activity" />
+</p>
+<p align="center">
+  <sub>My trips · Trip detail · Add / edit activity</sub>
+</p>
 
-```powershell
-docker compose up -d
-```
+## What the mobile app does
 
-**2. Start the backend**
+**Tabs**
 
-```powershell
-cd backend
-./mvnw spring-boot:run
-```
+- **My trips** — your trips; **New trip** and **Import a ticket** from the header.
+- **Discover** — public trips; bookmark to copy a trip into My trips.
+- **Profile** — visited countries (map + list), cities, sign out.
 
-It listens on port 8080 and applies the Flyway migrations on startup.
+**Trip detail**
 
-**3. Start the app**
+- Custom header: back, title, share (owners/editors) or bookmark (public read-only copies).
+- Trip dates, notes (editable via **Edit note** for owners/editors), member badges.
+- **Add activity** (orange) and **Edit note** (white secondary) side by side when you can edit.
+- **Itinerary** — bookings grouped by day; tap to edit.
+- **Map** — OpenStreetMap via Leaflet in a WebView; markers and legs for located bookings.
+- **Tips** — reminder cards (light bulb) and per-country cards (tipping, currency, plugs, etc.);
+  reminder cards use the same surface styling as country cards for contrast on the gradient.
 
-```powershell
-cd mobile
-npx expo start
-```
+**Stack screens** (no native stack header on forms)
 
-Scan the QR code with Expo Go on your phone. The app finds the backend by reusing the host Expo
-is already serving the bundle from, so no IP address needs configuring — as long as the phone and
-this computer are on the same network. To point it somewhere else, create `mobile/.env`:
+- **Create trip** — title, notes, dates, currency, visibility.
+- **Import ticket** — upload or paste; **Add to a trip** lists inbox bookings with suggested trips.
+- **Add / edit activity** — shared `BookingEditor`; activity types in two rows (transport, then
+  restaurant / stay / activity / other).
+- **Share trip** — private / link / public visibility, invite by email, remove travellers.
 
-```
-EXPO_PUBLIC_API_URL=http://192.168.1.50:8080
-```
+Immersive form screens use **`FormScreenShell`**: full-bleed sky→peach gradient (`LullBackground`),
+floating **`ScreenBackButton`**, scroll content with safe-area top padding. Tab roots and trip
+detail use **`Screen`** with the same gradient and custom header rows where needed.
 
-### Frontend only (design / UI work)
+**Theming** (`mobile/src/theme.ts`, `ui.tsx`)
 
-You can run **just the mobile app** with built-in sample data — no Docker, database, or backend.
-A yellow **“Demo data — backend off”** banner appears at the top.
+- Warm paper / sky / peach / sun palette; eggshell cards (`colors.surface`).
+- Primary (orange) buttons use warm gray label text (`colors.onPrimary`).
+- Floating transparent tab bar; Manrope typography.
+
+**Places**
+
+- City and venue search uses Photon (OpenStreetMap) in demo and live client code — not Google Places.
+
+## Demo mode (no backend)
 
 ```powershell
 cd mobile
@@ -54,67 +74,135 @@ npm install
 npm run start:demo
 ```
 
-That sets `EXPO_PUBLIC_DEMO_MODE=true` for the Expo process. You land signed in as a demo user
-with two trips (Barcelona with flights, hotel, restaurant, activity + map pins), one inbox item,
-Discover feed entry, profile stats, and travel tips.
+Sets `EXPO_PUBLIC_DEMO_MODE=true`. You are signed in as a demo user with in-memory data (resets on
+Metro reload). Fixtures: `mobile/src/api/demo/` (`fixtures.ts`, `store.ts`, `api.ts`).
 
-To switch back to the real API, use `npm start` and make sure `EXPO_PUBLIC_DEMO_MODE` is **not**
-set in `mobile/.env`. Restart Expo after changing env vars.
+Sample content includes Barcelona and Japan trips (bookings with map pins), a public Iceland trip
+in Discover, one inbox import, profile stats, and trip tips derived from booking countries.
 
-Demo fixtures live in `mobile/src/api/demo/`. Edits there change what you see on the next reload.
+To use the real API: `npm start` with the backend running and **do not** set `EXPO_PUBLIC_DEMO_MODE`
+in `mobile/.env`. Restart Expo after env changes.
 
-## How the ticket import works
+## Running with the backend
 
-1. You upload a PDF, calendar invite, saved email or screenshot, or paste the text directly.
-2. `DocumentTextExtractor` pulls out readable text (PDFBox for PDFs, a small iCalendar reader for
-   `.ics`, tag stripping for HTML emails).
-3. `RuleBasedTicketParser` recognises the booking: airport pairs, flight numbers, check-in and
-   check-out dates, confirmation codes, prices in either European or Anglo notation. Airport codes
-   are resolved to coordinates from `backend/src/main/resources/geo/airports.tsv`, which is how
-   bookings land on the map without any geocoding service.
-4. Anything it is unsure about becomes a warning and lowers the confidence score instead of being
-   guessed at.
-5. `TripSuggestionService` scores every trip you belong to on how well the date fits (up to 60
-   points) and how close the location is to where the trip already goes (up to 40), and explains
-   each suggestion in words — "falls inside 10 Apr – 20 Apr, Barcelona is already on this trip".
-6. The draft sits in your inbox until you file it onto a trip, so an import is never lost.
+You need Java 21, Node 20+, and Docker.
 
-Parsing sits behind the `TicketParser` interface. Swapping the rules for a language model later
-means replacing one class; nothing else in the import flow needs to change.
+**1. Database**
+
+```powershell
+docker compose up -d
+```
+
+**2. API**
+
+```powershell
+cd backend
+./mvnw spring-boot:run
+```
+
+Port **8080**; Flyway migrations on startup.
+
+**3. Mobile**
+
+```powershell
+cd mobile
+npx expo start
+```
+
+Expo Go on the same LAN picks up the dev machine’s host for `EXPO_PUBLIC_API_URL` automatically.
+Override in `mobile/.env`:
+
+```
+EXPO_PUBLIC_API_URL=http://192.168.1.50:8080
+```
+
+**Auth:** email + password; tokens in secure storage. Biometric unlock on reopen is available when
+the device supports it. Passkeys / WebAuthn are not wired up yet (needs HTTPS and a native build).
+
+## Mobile layout (developer map)
+
+```
+mobile/src/
+  navigation/RootNavigator.tsx   # Tabs + per-tab stacks
+  screens/                       # One file per major screen (AddBooking = add + edit)
+  components/
+    FormScreenShell.tsx          # Gradient + back + scroll shell for forms
+    LullBackground.tsx           # Blue–peach gradient
+    ui.tsx                       # Screen, Button, Field, ScreenBackButton, …
+  api/
+    endpoints.ts                 # demo vs live switch
+    demo/                        # In-memory API + fixtures
+    live.ts                      # REST client
+  theme.ts                       # Colors, typography, booking type visuals
+  layout.ts                      # Safe area / tab bar insets
+```
+
+## Backend layout (developer map)
+
+```
+com.travelplanner/
+  auth/          # Register, login, JWT refresh
+  trip/          # CRUD, members, visibility, copy public trip
+  booking/       # Trip bookings, inbox assign
+  importing/     # Upload / paste, RuleBasedTicketParser, TripSuggestionService
+  tips/          # TripTipsService + countries.tsv data
+  profile/       # Visited countries / cities from bookings
+  geo/           # Airports.tsv, country directory, place search endpoint
+```
+
+Imports do **not** auto-attach to a trip; parsed bookings land in the **inbox** until the user
+assigns them (mobile Import screen or API).
+
+## How ticket import works
+
+1. Upload PDF, calendar, email, image, or paste plain text.
+2. `DocumentTextExtractor` → text (PDFBox, ICS reader, HTML strip).
+3. `RuleBasedTicketParser` → structured booking; airport codes → coordinates from `airports.tsv`.
+4. Warnings reduce confidence instead of silent guesses.
+5. `TripSuggestionService` scores your trips (dates + location overlap) with readable reasons.
+6. User confirms trip on the Import screen → `assignToTrip`.
+
+`TicketParser` is an interface — swap the implementation without changing controllers.
 
 ## Things worth knowing
 
-**Ticket times have no time zone.** A boarding pass says 14:35 without saying 14:35 _where_, so
-times are stored as the wall-clock time printed on the ticket, normalised to UTC, and always
-rendered from the UTC fields. A 14:35 departure therefore reads as 14:35 no matter where your
-phone is.
+**Ticket times** are wall-clock values from the document, stored in UTC fields and shown as printed
+(no implicit time zone on the ticket).
 
-**Travel tips are data, not a model.** `geo/countries.tsv` holds tipping customs, currency, plug
-types, driving side and emergency numbers, and `TripTipsService` combines that with your home
-country and the trip's own bookings. That means it works offline and costs nothing; the tips for
-your home country are skipped.
+**Travel tips** come from `geo/countries.tsv` plus trip bookings — no LLM, no extra API cost.
 
-**Maps use OpenStreetMap through Leaflet in a WebView.** No API key and no custom native build,
-so everything runs in Expo Go.
-
-**Passkeys are not wired up yet.** They need an `apple-app-site-association` / `assetlinks.json`
-file served from a public HTTPS domain and a custom native build, neither of which exists while
-the backend runs on localhost. Sign-in is email and password, the tokens live in the phone's
-secure keychain, and Face ID or a fingerprint unlocks the app on reopen. The auth layer is shaped
-so WebAuthn can be added once the backend is deployed.
+**Maps** need no API key and run in Expo Go (WebView + Leaflet).
 
 ## Tests
 
 ```powershell
 cd backend
-./mvnw test                                    # parser and date-extraction unit tests
+./mvnw test
 
 cd ..
-powershell -File scripts/smoke-test.ps1        # full API walkthrough, needs the backend running
+powershell -File scripts/smoke-test.ps1   # backend must be running
+```
+
+```powershell
+cd mobile
+npx tsc --noEmit
 ```
 
 ## Possible additions
 
-- Per-expense tracking with exchange rates, so spend totals convert into the trip currency
-- Links to the emails behind a booking
-- Reading screenshots of tickets, which needs OCR, import wallet files
+- Expenses with exchange rates
+- Reviews / ratings, email deep links to confirmations
+- OCR for ticket screenshots; Apple Wallet / Google Wallet imports
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE) — use, learn, and fork freely for personal and
+noncommercial work (charities, schools, hobbies, etc.). **Not** for products or services aimed at
+commercial advantage (startups, paid apps, SaaS). For a commercial license, contact the maintainers.
+
+## Before you publish
+
+- No real API keys or `.env` files are in the repo (see `.gitignore`). `docker-compose.yml` and
+  `application.yml` defaults are **local dev only**; set `TRAVELPLANNER_JWT_SECRET` and DB
+  credentials via environment (`.env.example` at the repo root).
+- Demo tokens in `mobile/src/api/demo/` are fake placeholders, not secrets.

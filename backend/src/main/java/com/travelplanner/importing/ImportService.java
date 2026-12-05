@@ -21,11 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Turns an uploaded ticket into draft bookings sitting in the user's inbox, each with a ranked
- * list of trips it could belong to.
- *
- * <p>Drafts are persisted rather than held in memory, so an import survives closing the app and
- * the user can take their time filing it.
+ * Parses uploaded or pasted tickets into inbox bookings with ranked trip suggestions; the app
+ * assigns the trip when the traveller picks one on the import screen.
  */
 @Service
 public class ImportService {
@@ -162,10 +159,10 @@ public class ImportService {
         String noun = count == 1 ? "booking" : "bookings";
         boolean anySuggestion = imported.stream().anyMatch(item -> !item.suggestions().isEmpty());
         if (status == ParseStatus.NEEDS_REVIEW) {
-            return "Found " + count + " " + noun + ", but please check the details";
+            return "Found " + count + " " + noun + " — pick a trip below";
         }
         return anySuggestion
-                ? "Found " + count + " " + noun + " and a trip they may belong to"
+                ? "Found " + count + " " + noun + ". Choose a trip below."
                 : "Found " + count + " " + noun;
     }
 
